@@ -2,7 +2,8 @@
 Surya-Siddhanta Mean Motions
 ============================
 
-Calculates mean longitudes of planets based on Ahargana.
+Calculates mean longitudes of celestial bodies based on Ahargana (day count).
+[Ch. I, v.29-36] Each body completes a specific number of revolutions per Mahayuga.
 """
 
 from enum import Enum, auto
@@ -23,18 +24,29 @@ from .time import days_since_kali
 
 
 class Body(Enum):
+    """
+    Enumeration of celestial bodies for mean motion calculations.
+
+    For Mercury and Venus, we calculate Sighra (fast epicycle) positions
+    since their mean positions are tied to the Sun.
+    """
+
     SUN = auto()
     MOON = auto()
     MARS = auto()
-    MERCURY = auto()  # Computes Sighra (Star)
+    MERCURY = auto()  # Computes Sighra (Star) epicycle position
     JUPITER = auto()
-    VENUS = auto()  # Computes Sighra (Star)
+    VENUS = auto()  # Computes Sighra (Star) epicycle position
     SATURN = auto()
-    MOON_APSIS = auto()
-    MOON_NODE = auto()
+    MOON_APSIS = auto()  # Moon's apogee
+    MOON_NODE = auto()  # Moon's ascending node
 
 
-# Revolutions map
+# ============================================================================
+# Revolution Mapping
+# ============================================================================
+# [Ch. I, v.29-36] Maps each body to its revolution count per Mahayuga
+
 REVOLUTIONS = {
     Body.SUN: REV_SUN,
     Body.MOON: REV_MOON,
@@ -50,13 +62,22 @@ REVOLUTIONS = {
 
 def get_mean_daily_motion(body: Body) -> float:
     """
-    Get mean daily motion in degrees.
+    Calculate mean daily motion in degrees per day.
+
+    [Ch. I] Formula: (Revolutions × 360°) / Days in Mahayuga
+    This gives the average angular velocity of each celestial body.
+
+    Args:
+        body: The celestial body
+
+    Returns:
+        Daily motion in degrees (negative for retrograde bodies)
     """
     revs = REVOLUTIONS[body]
-    # Degrees per day = (Revolutions * 360) / Days in Mahayuga
+    # Degrees per day = (Revolutions × 360) / Days in Mahayuga
     motion = (revs * 360.0) / DAYS_PER_MAHAYUGA
 
-    # Retrograde check for nodes (Moon's node moves backwards)
+    # [Ch. I, v.36] Moon's node moves retrograde (opposite direction)
     if body == Body.MOON_NODE:
         return -motion
     return motion
@@ -64,38 +85,36 @@ def get_mean_daily_motion(body: Body) -> float:
 
 def mean_longitude(body: Body, ahargana: float) -> float:
     """
-    Calculate mean longitude at a given Ahargana (days since epoch).
+    Calculate mean longitude at a given Ahargana (days since Kali epoch).
+
+    [Ch. I, v.29-36] The mean longitude is computed by multiplying the
+    daily motion by the elapsed days since epoch.
+
+    At the Kali Yuga epoch (Feb 18, 3102 BCE), the text assumes all mean
+    longitudes start at 0° Aries as a computational convenience. This is
+    based on Chapter I, verse 57, which states that at the end of the
+    Krita age, the planets were at the initial point of Aries.
 
     Args:
-        body: The celestial body.
-        ahargana: Days since Kali Yuga epoch.
+        body: The celestial body
+        ahargana: Days since Kali Yuga epoch
 
     Returns:
-        Longitude in degrees [0, 360).
+        Mean longitude in degrees [0, 360)
     """
-    # Formula: (Revolutions * Ahargana / Days in Mahayuga) * 360
-    # Implemented as (Daily Motion * Ahargana)
-    # We use high precision float, but for extreme epochs, we might need fractional arithmetic.
-    # Python floats are double precision, usually sufficient for typical historical periods.
+    # [Ch. I] Formula: Mean Longitude = (Daily Motion × Ahargana) mod 360°
+    # This is equivalent to: (Revolutions × Ahargana / Days in Mahayuga) × 360°
 
     daily_motion = get_mean_daily_motion(body)
     total_degrees = daily_motion * ahargana
 
-    # Add epoch longitude offset if necessary (Chapter I says at end of Krita Yuga,
-    # mean places were 0. Kali Yuga start is distinct, but often treated as 0 for mean planets
-    # in simplified models. However, exact SS calculation requires knowing the offset).
-    #
-    # The text (I, 57) says at the end of the Krita age, the planets were at the initial point of Aries.
-    # The Kali Yuga started 2,163,102 years *after* creation? Or is it measured from a conjunction?
-    # Standard usage: At Kali epoch (midnight Ujjain), mean longitudes are assumed 0 for:
-    # Sun, Moon, Mars, Mercury (Sighra), Jupiter, Venus (Sighra), Saturn.
-    #
-    # However, biases (bija) exist. The prompt asks for "faithful" implementation.
-    # Original SS implies conjunction at 0 Aries at the beginning of the Yuga.
-    # We will assume 0.0 offset for now as per the "mean planets at zero" convention for the epoch.
+    # [Ch. I, v.57] At Kali epoch, mean longitudes assumed to be 0° Aries
+    # The text describes a great conjunction at the beginning of creation
+    # For practical calculations, we treat the Kali epoch as having all
+    # mean positions at 0°, though historically some traditions apply
+    # bias corrections (bija) for observational accuracy
 
-    # Corrections:
-    # Moon's Apogee and Node might not be exactly 0 at Kali start in all interpretations,
-    # but strictly following the Mahayuga integer revolutions implies they hit 0 at the Yuga boundaries.
+    # Note: Python float (double precision) provides sufficient accuracy
+    # for typical historical periods spanning several millennia
 
     return total_degrees % 360.0

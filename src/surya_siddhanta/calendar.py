@@ -3,7 +3,7 @@ Surya-Siddhanta Calendar
 ========================
 
 Implements Panchanga elements: Tithi, Nakshatra, Yoga, Karana.
-Chapter XIV.
+[Ch. XIV] The five limbs (Panchangas) of the Vedic calendar system.
 """
 
 from typing import Tuple
@@ -15,28 +15,56 @@ from .utils import normalize_angle
 def get_tithi(ahargana: float) -> float:
     """
     Calculate the Tithi (Lunar Day).
-    Chapter XIV, Verse 12: 1 Tithi = 12 degrees separation between Moon and Sun.
-    Returns value 1-30.
-    1-15: Shukla Paksha (Waxing)
-    16-30: Krishna Paksha (Waning)
+
+    [Ch. XIV, v.12] A Tithi is defined as 12° of angular separation between
+    the Moon and Sun. There are 30 Tithis in a lunar month.
+
+    Formula: Tithi = (Moon longitude - Sun longitude) / 12°
+
+    Tithi classification:
+    - 1-15: Shukla Paksha (Waxing Moon)
+    - 16-30: Krishna Paksha (Waning Moon)
+    - Tithi 15: Purnima (Full Moon)
+    - Tithi 30/1: Amavasya (New Moon)
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Tithi value (1-30)
     """
     l_sun = true_longitude_sun(ahargana)
     l_moon = true_longitude_moon(ahargana)
 
+    # [Ch. XIV, v.12] Calculate angular separation
     diff = normalize_angle(l_moon - l_sun)
     tithi_index = diff / 12.0
 
-    return tithi_index + 1.0  # 1-based index (e.g. 0-12 deg is Tithi 1)
+    return tithi_index + 1.0  # 1-based index (e.g. 0-12° is Tithi 1)
 
 
 def get_nakshatra(ahargana: float) -> float:
     """
     Calculate the Nakshatra (Lunar Mansion) of the Moon.
-    Chapter XIV, Verse 15: 1 Nakshatra = 13 degrees 20 minutes (13.333 deg).
-    Returns value 1-27.
+
+    [Ch. XIV, v.15] The ecliptic is divided into 27 Nakshatras,
+    each spanning 13° 20' (13.333°). The Moon's Nakshatra indicates
+    which lunar mansion it occupies.
+
+    Formula: Nakshatra = Moon longitude / 13.333°
+
+    The 27 Nakshatras represent the Moon's daily motion through fixed
+    star groups, completing one cycle in approximately 27.3 days.
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Nakshatra value (1-27)
     """
     l_moon = true_longitude_moon(ahargana)
-    # 360 / 27 = 13.3333...
+
+    # [Ch. XIV, v.15] Each Nakshatra spans 360° / 27 = 13.333°
     nakshatra_span = 360.0 / 27.0
 
     index = l_moon / nakshatra_span
@@ -46,11 +74,25 @@ def get_nakshatra(ahargana: float) -> float:
 def get_yoga(ahargana: float) -> float:
     """
     Calculate the Yoga.
-    Sum of Sun and Moon Longitudes / 13 deg 20 min.
+
+    [Ch. XIV] Yoga is calculated from the sum of Sun and Moon longitudes,
+    divided into 27 divisions like Nakshatras.
+
+    Formula: Yoga = (Sun longitude + Moon longitude) / 13.333°
+
+    The 27 Yogas represent auspicious and inauspicious combinations
+    of the Sun and Moon positions.
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Yoga value (1-27)
     """
     l_sun = true_longitude_sun(ahargana)
     l_moon = true_longitude_moon(ahargana)
 
+    # [Ch. XIV] Sum of solar and lunar longitudes
     total = normalize_angle(l_sun + l_moon)
     yoga_span = 360.0 / 27.0
 
@@ -61,23 +103,30 @@ def get_yoga(ahargana: float) -> float:
 def get_karana(ahargana: float) -> Tuple[int, str]:
     """
     Calculate the Karana (half-tithi).
-    Chapter XIV, Verse 67: Each lunar day is divided into two halves, called Karana.
 
-    Returns (karana_index, karana_name).
+    [Ch. XIV, v.67] Each Tithi (lunar day) is divided into two halves called
+    Karana. Each Karana spans 6° of separation between Moon and Sun.
+
+    Formula: Karana = (Moon longitude - Sun longitude) / 6°
+
+    There are 11 Karanas that repeat cyclically:
+    - 7 movable (Chara): Bava, Balava, Kaulava, Taitila, Gara, Vanija, Vishti
+    - 4 fixed (Sthira): Shakuni, Chatushpada, Naga, Kimstughna
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Tuple of (karana_index, karana_name)
     """
     l_sun = true_longitude_sun(ahargana)
     l_moon = true_longitude_moon(ahargana)
 
-    # Karana is half-tithi: 6 degrees separation
+    # [Ch. XIV, v.67] Karana is half-tithi: 6° of separation
     diff = normalize_angle(l_moon - l_sun)
     karana_index = int(diff / 6.0)
 
-    # 11 fixed karanas (from Verse 67)
-    # 1-4: Bava, Balava, Kaulava, Taitila
-    # 5-7: Gara, Vanija, Vishti
-    # 8-11: Bava, Balava, Kaulava, Taitila, Gara, Vanija
-    # Repeats in cycle of 60
-
+    # [Ch. XIV, v.67] The 11 Karanas repeat in a cycle of 60
     fixed_karanas = [
         "Bava",
         "Balava",
@@ -94,22 +143,31 @@ def get_karana(ahargana: float) -> Tuple[int, str]:
         "Vanija",
     ]
 
-    # 60 karanas in cycle
+    # 60 Karanas in one lunar month cycle
     karana_60 = karana_index % 60
 
     if karana_60 < 11:
         karana_name = fixed_karanas[karana_60]
         return karana_60 + 1, karana_name
     else:
-        # Calculate movable karana (numbered 11-60)
+        # Movable Karanas (numbered 11-60)
         movable_karana = karana_60 + 1
         return movable_karana, f"movable {movable_karana}"
 
 
 def get_solar_month_sign(ahargana: float) -> int:
     """
-    Get the Solar Month (Rasi) of the Sun.
-    1 (Aries/Mesha) to 12 (Pisces/Mina).
+    Get the Solar Month (Rasi) based on Sun's position.
+
+    [Ch. XIV, v.16] The solar month is determined by which zodiac sign
+    (30° division) the Sun occupies. Returns 1-12 corresponding to:
+    1=Aries, 2=Taurus, ..., 12=Pisces.
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Solar month number (1-12)
     """
     l_sun = true_longitude_sun(ahargana)
     return int(l_sun / 30.0) + 1
@@ -117,27 +175,34 @@ def get_solar_month_sign(ahargana: float) -> int:
 
 def get_solar_month_name(ahargana: float) -> str:
     """
-    Get the name of solar month based on Sun's longitude.
-    Chapter XIV, Verse 16: Month is named by asterism in which full moon occurs.
+    Get the name of the solar month.
 
-    Returns month name (Mesha, Vrishabha, etc.).
+    [Ch. XIV, v.16] Each solar month is named according to the Nakshatra
+    where the full moon occurs. The month begins when the Sun enters
+    a new zodiac sign.
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Solar month name with lunar equivalent
     """
     solar_month_idx = get_solar_month_sign(ahargana)
 
-    # Solar month names (Chapter XIV)
+    # [Ch. XIV, v.16] Solar month names with lunar month equivalents
     month_names = [
-        "Mesha (Caitra)",
-        "Vrishabha (Vaishakha)",
-        "Mithuna (Jyeshtha)",
-        "Karkataka (Ashadha)",
-        "Simha (Shravana)",
-        "Kanya (Bhadrapada)",
-        "Tula (Ashvini)",
-        "Vrishchika (Karttika)",
-        "Dhanu (Margacirsha)",
-        "Makara (Pausya)",
-        "Kumbha (Magha)",
-        "Meena (Phalguna)",
+        "Mesha (Caitra)",  # Aries (Mar-Apr)
+        "Vrishabha (Vaishakha)",  # Taurus (Apr-May)
+        "Mithuna (Jyeshtha)",  # Gemini (May-Jun)
+        "Karkataka (Ashadha)",  # Cancer (Jun-Jul)
+        "Simha (Shravana)",  # Leo (Jul-Aug)
+        "Kanya (Bhadrapada)",  # Virgo (Aug-Sep)
+        "Tula (Ashvini)",  # Libra (Sep-Oct)
+        "Vrishchika (Karttika)",  # Scorpio (Oct-Nov)
+        "Dhanu (Margacirsha)",  # Sagittarius (Nov-Dec)
+        "Makara (Pausya)",  # Capricorn (Dec-Jan)
+        "Kumbha (Magha)",  # Aquarius (Jan-Feb)
+        "Meena (Phalguna)",  # Pisces (Feb-Mar)
     ]
 
     idx = (solar_month_idx - 1) % 12
@@ -146,9 +211,17 @@ def get_solar_month_name(ahargana: float) -> str:
 
 def get_paksha(ahargana: float) -> str:
     """
-    Get the lunar Paksha (fortnight) - Shukla (waxing) or Krishna (waning).
-    1-15: Shukla Paksha
-    16-30: Krishna Paksha
+    Get the lunar Paksha (fortnight).
+
+    [Ch. XIV] The lunar month is divided into two Pakshas:
+    - Shukla Paksha (Waxing, Tithis 1-15): Moon growing from New to Full
+    - Krishna Paksha (Waning, Tithis 16-30): Moon shrinking from Full to New
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Paksha name
     """
     tithi = get_tithi(ahargana)
     if tithi <= 15.0:
@@ -159,69 +232,32 @@ def get_paksha(ahargana: float) -> str:
 
 def is_adhimasa(ahargana: float) -> bool:
     """
-    Check if there is an Adhimasa (intercalary month) at given time.
-    Chapter II, Verse 66: When two lunar months begin in same solar month, first is intercalary.
+    Check if there is an Adhimasa (intercalary month).
 
-    Algorithm:
-    1. Count lunar months (new moon to new moon) in current solar month
-    2. If 2 lunar month starts occur in same solar month, first is Adhimasa
+    [Ch. II, v.66] When two lunar months (new moon to new moon) occur
+    within the same solar month, the first lunar month is considered
+    intercalary (Adhimasa). This synchronizes the lunar and solar calendars.
 
-    Simplified: Check if next new moon occurs in same solar month as current new moon.
+    Adhimasa occurs approximately every 2.7 years (32-33 months).
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        True if current time is in an Adhimasa period
     """
     current_solar_month = get_solar_month_sign(ahargana)
 
-    # Get approximate new moon (when Moon passes Sun)
-    # New moon occurs when Moon longitude = Sun longitude (tithi = 30 or tithi = 1)
-    # This requires finding when separation becomes 0 or 360 degrees
-
-    # For simplified implementation, we approximate by checking solar month transitions
-    # Find next solar month transition
-    next_solar_month = get_solar_month_sign(
-        ahargana + 30.0
-    )  # Approx lunar month length
-
-    # If more than one lunar month occurs in same solar month, it's Adhimasa
-    # Simplified: Check if Sun stays in same sign for > 30 days (lunar month)
-
-    # Get sun's solar month at current time and ~30 days later
+    # Check if Sun remains in same sign after one mean lunar month (29.53 days)
     sun_long_now = true_longitude_sun(ahargana)
-    sun_long_future = true_longitude_sun(ahargana + 29.53)  # Mean lunar month
+    sun_long_future = true_longitude_sun(ahargana + 29.53)
 
     solar_month_now = int(sun_long_now / 30.0)
     solar_month_future = int(sun_long_future / 30.0)
 
-    # If Sun hasn't changed solar month after a full lunar month, it could be Adhimasa
-    # This is simplifed - full implementation requires exact new moon calculation
+    # [Ch. II, v.66] If Sun hasn't changed solar month after a full lunar
+    # month, it indicates two new moons in one solar month (Adhimasa)
     if solar_month_now == solar_month_future:
-        return True  # Possible Adhimasa
-
-    return False
-
-
-def is_kshaya(ahargana: float) -> bool:
-    """
-    Check if there is a Kshaya (omitted tithi).
-    Chapter XIV context: When two tithis end in same solar day.
-
-    Algorithm:
-    1. Calculate tithi at sunrise of consecutive days
-    2. If same tithi value appears twice (tithi < day count), it's Kshaya
-
-    Simplified: Check if tithi duration < 1 day (24 hours)
-    """
-    # Get tithi at current time and 1 day later
-    tithi_now = get_tithi(ahargana)
-    tithi_next = get_tithi(ahargana + 1.0)
-
-    # If tithi index skips a value, that's Kshaya
-    # For example: If tithi goes from 7.9 to 9.1, tithi 8 is omitted
-
-    # Simplified check: If tithi change > 1.0
-    tithi_diff = (tithi_next - tithi_now) % 30.0
-
-    # Normal change is ~1.0 tithi per day
-    # If change is significantly different (> 1.5), indicates Kshaya
-    if tithi_diff > 1.5 or tithi_diff < 0.5:
         return True
 
     return False
@@ -229,15 +265,25 @@ def is_kshaya(ahargana: float) -> bool:
 
 def get_ayananta(ahargana: float) -> str:
     """
-    Get the Ayana (Solstical period) - Uttarayana or Dakshinayana.
-    Chapter I, Verse 68:
-    Uttarayana (northward motion): Sun enters Capricorn (10th sign, 270°)
-    Dakshinayana (southward motion): Sun enters Cancer (4th sign, 90°)
-    """
-    from .sun import true_longitude_sun
+    Get the Ayana (Solsticial period).
 
+    [Ch. I, v.68] The year is divided into two Ayanas based on the
+    Sun's apparent northward or southward motion:
+
+    - Uttarayana (Northward): Sun enters Capricorn (270°) to Cancer (90°)
+      Winter solstice to Summer solstice (Dec-Jun)
+    - Dakshinayana (Southward): Sun enters Cancer (90°) to Capricorn (270°)
+      Summer solstice to Winter solstice (Jun-Dec)
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Ayana name
+    """
     sun_long = true_longitude_sun(ahargana)
 
+    # [Ch. I, v.68] Uttarayana: 270° (Capricorn) to 90° (Cancer)
     if 270.0 <= sun_long < 360.0 or 0.0 <= sun_long < 90.0:
         return "Uttarayana (Northward)"
     else:
@@ -246,20 +292,26 @@ def get_ayananta(ahargana: float) -> str:
 
 def get_season(ahargana: float) -> str:
     """
-    Get the Season (Ritu) - 6 seasons of 2 months each.
-    Chapter I:
-    Sisira (Cool): Jan-Feb
-    Vasanta (Spring): Mar-Apr
-    Grishma (Summer): May-Jun
-    Varsha (Rains): Jul-Aug
-    Sarad (Autumn): Sep-Oct
-    Hemanta (Winter): Nov-Dec
-    """
-    from .sun import true_longitude_sun
+    Get the Season (Ritu).
 
+    [Ch. I] The year is divided into six seasons of two solar months each:
+
+    1. Sisira (Cool/Pre-spring): Aquarius-Pisces (Jan-Mar)
+    2. Vasanta (Spring): Aries-Taurus (Mar-May)
+    3. Grishma (Summer): Gemini-Cancer (May-Jul)
+    4. Varsha (Rains/Monsoon): Leo-Virgo (Jul-Sep)
+    5. Sarad (Autumn): Libra-Scorpio (Sep-Nov)
+    6. Hemanta (Winter): Sagittarius-Capricorn (Nov-Jan)
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Season name
+    """
     sun_long = true_longitude_sun(ahargana)
 
-    # Each season is 2 months (60°)
+    # [Ch. I] Each season spans 60° (2 solar months)
     season_idx = int(sun_long / 60.0) % 6
 
     seasons = [

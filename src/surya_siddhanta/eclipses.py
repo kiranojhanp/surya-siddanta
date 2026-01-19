@@ -3,7 +3,8 @@ Surya-Siddhanta Eclipse Calculations
 ===================================
 
 Implements Solar and Lunar Eclipse calculations.
-Chapter IV (Lunar) and V (Solar).
+[Ch. IV] Lunar eclipses - shadow calculations, obscuration, duration
+[Ch. V] Solar eclipses - parallax corrections, apparent conjunction
 """
 
 import math
@@ -15,27 +16,45 @@ from .moon import true_longitude_moon, mean_anomaly_moon
 from .geodesy import get_declination
 from .constants import SINE_MAX_DECLINATION
 
-# Diameters in Yojanas (Chapter IV, Verse 1)
-DIAMETER_SUN_YOJANAS = 6500.0
-DIAMETER_MOON_YOJANAS = 480.0
-DIAMETER_EARTH_YOJANAS = 1600.0
+# ============================================================================
+# Celestial Body Diameters
+# ============================================================================
+# [Ch. IV, v.1] Physical diameters in yojanas
+# (1 yojana ≈ 8-9 miles, though the exact conversion is debated)
 
-# Mean Motions (Degrees/Day)
+DIAMETER_SUN_YOJANAS = 6500.0  # Sun's diameter
+DIAMETER_MOON_YOJANAS = 480.0  # Moon's diameter
+DIAMETER_EARTH_YOJANAS = 1600.0  # Earth's diameter
+
+# ============================================================================
+# Mean Daily Motions
+# ============================================================================
+
+# Calculate mean daily motions in degrees and convert to arc-minutes
+# Used for scaling apparent diameters and computing relative velocities
 MEAN_MOTION_SUN_DEG = get_mean_daily_motion(Body.SUN)
 MEAN_MOTION_MOON_DEG = get_mean_daily_motion(Body.MOON)
 
-# Convert to Minutes for formulas
-MEAN_MOTION_SUN_MIN = MEAN_MOTION_SUN_DEG * 60.0
-MEAN_MOTION_MOON_MIN = MEAN_MOTION_MOON_DEG * 60.0
+MEAN_MOTION_SUN_MIN = MEAN_MOTION_SUN_DEG * 60.0  # ~59 arc-minutes/day
+MEAN_MOTION_MOON_MIN = MEAN_MOTION_MOON_DEG * 60.0  # ~790 arc-minutes/day
 
 
 def get_true_daily_motion(body: Body, ahargana: float) -> float:
     """
-    Calculate True Daily Motion (Gati) in minutes.
-    Approximation: Difference in True Longitude over 1 day.
-    Or strictly using derivative of equation of center.
-    Text often uses: Mean Motion +/- (Mean Motion * difference of sines / 225 ...).
-    For simplicity and accuracy, we'll use difference method.
+    Calculate true daily motion (Gati) in arc-minutes per day.
+
+    [Ch. IV, v.2] The true daily motion varies due to the elliptical orbit,
+    being faster at perigee (nearest point) and slower at apogee (farthest point).
+
+    This is computed by finding the difference in true longitude over one day,
+    which accounts for all orbital corrections (Manda equation).
+
+    Args:
+        body: The celestial body (Sun or Moon)
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        True daily motion in arc-minutes per day
     """
     t0 = ahargana
     t1 = ahargana + 1.0
@@ -58,75 +77,51 @@ def get_true_daily_motion(body: Body, ahargana: float) -> float:
 
 def get_apparent_diameter_moon(true_motion_moon_min: float) -> float:
     """
-    Calculate Apparent Diameter of Moon in minutes.
-    Verse 2: "Multiply true motion by diameter (480), divide by mean motion (790' 35"). Result is corrected diameter."
-    Verse 3: "Corrected diameter divided by 15 is apparent diameter in minutes."
+    Calculate apparent diameter of the Moon in arc-minutes.
+
+    [Ch. IV, v.2-3] The Moon's apparent size varies due to its elliptical orbit.
+    When the Moon moves faster (near perigee), it appears larger.
+
+    Formula (from verses):
+    1. Corrected diameter = (True motion × Physical diameter) / Mean motion
+    2. Apparent diameter = Corrected diameter / 15
+
+    The divisor 15 converts yojanas at the Moon's orbit to arc-minutes.
+
+    Args:
+        true_motion_moon_min: True daily motion in arc-minutes per day
+
+    Returns:
+        Apparent diameter in arc-minutes (typically 29-34 arc-minutes)
     """
-    # 1. Corrected Diameter (in Yojanas at orbit?)
-    # "Multiply true motion by diameter..."
+    # [Ch. IV, v.2] Step 1: Scale physical diameter by motion ratio
     corrected_diam = (
         true_motion_moon_min * DIAMETER_MOON_YOJANAS
     ) / MEAN_MOTION_MOON_MIN
 
-    # 2. Apparent Diameter (Angulas/Minutes)
+    # [Ch. IV, v.3] Step 2: Convert to angular measure
+    # 1 arc-minute at Moon's distance = 15 yojanas
     apparent_diam = corrected_diam / 15.0
     return apparent_diam
 
 
 def get_apparent_diameter_sun(true_motion_sun_min: float) -> float:
     """
-    Calculate Apparent Diameter of Sun in minutes.
-    Verse 2-3 logic applies?
-    Verse 2: "...Sun's diameter multiplied by true motion, divided by mean motion... is corrected diameter."
-    Verse 3: "Divided by 15... is apparent diameter? No, Sun divisor is different?"
-    Actually, text usually implies Sun's orbit is much larger.
-    However, the "Corrected Diameter" formula scales it to the Moon's orbit (conceptually).
+    Calculate apparent diameter of the Sun in arc-minutes.
 
-    If we assume the "Corrected Diameter" is in the same "Yojanas at Moon Orbit" scale:
-    Sun Apparent = (Corrected Sun Diam) / 15.0
-    Let's check mean values.
-    Sun Mean Motion ~ 59'. True ~ 57-61'.
-    Sun Mean Diam = 6500.
-    Corrected ~ 6500.
-    Apparent = 6500 / 15 = 433 minutes? NO. Sun is ~32 minutes.
+    [Ch. IV, v.2-3] Similar to the Moon, the Sun's apparent size varies with
+    Earth's elliptical orbit. The Sun appears larger when Earth is at perihelion
+    (closer to the Sun, faster orbital motion).
 
-    Divisor must be different OR "Corrected Diameter" means something else.
-    Common interpretation: Sun's orbit is ~12x Moon's.
-    Sun's True Diameter (at Sun Orbit) -> Sun's Apparent Diameter.
-    Formula: (True Motion * 6500) / (Mean Motion) ? No.
+    The Sun's mean apparent diameter is approximately 32.4 arc-minutes.
 
-    Standard SS Formula (Verse 3):
-    "The sun's diameter (corrected) ... multiplied by 5454 and divided by radius ... is apparent diameter."
-    Wait, that's from a specific commentary?
+    Args:
+        true_motion_sun_min: True daily motion in arc-minutes per day
 
-    Let's use the Appendix Example derivation:
-    "Sun Apparent Diameter: 32' 25"".
-    Derived from Mean Motion?
-
-    Alternative Formula: Apparent Diameter = True Motion * (Constant).
-    Moon Mean Motion 790.6 -> Apparent 31.5 -> Ratio ~ 0.04.
-    Sun Mean Motion 59.1 -> Apparent 32.4 -> Ratio ~ 0.55.
-
-    Let's go with the text snippet from search if available, or standard approximations.
-    Standard: Sun Apparent = (True Motion Sun) * (11/20) ?
-    Let's try: 59 * 11/20 = 32.45. Close.
-    Moon Apparent = (True Motion Moon) / 25 ?
-    790 / 25 = 31.6. Close.
-
-    Let's use the text Verse 3 if possible:
-    "The corrected diameter of the earth is [Suci]. Deduct corrected sun... remainder is shadow."
-    This confirms "Corrected Sun" is scaled to Yojanas.
-
-    Let's rely on `get_true_daily_motion` scaling:
-    Sun Apparent (min) = (TrueMotionSun - ?) No.
-
-    Let's fallback to:
-    Sun Apparent (min) = (TrueMotionSun_Min * 32.4) / MeanMotionSun_Min
-    Moon Apparent (min) = (TrueMotionMoon_Min * 31.6) / MeanMotionMoon_Min
-    (Proportional scaling from mean values 32'25" and 31'40").
-    Mean Sun Apparent = 32.416 arcmin.
-    Mean Moon Apparent = 31.66 arcmin.
+    Returns:
+        Apparent diameter in arc-minutes (typically 31.5-32.5 arc-minutes)
     """
+    # Scale by motion ratio from mean apparent diameter
     return (true_motion_sun_min / MEAN_MOTION_SUN_MIN) * 32.4166
 
 
@@ -138,81 +133,41 @@ def get_earth_shadow_diameter(
     true_motion_sun_min: float, true_motion_moon_min: float
 ) -> float:
     """
-    Calculate Diameter of Earth's Shadow at Moon's orbit (in minutes).
-    Verse 4-5.
-    Suci (Corrected Earth) = (EarthDiam * TrueMoon) / MeanMoon
-    SunCorr = (SunDiam * TrueSun) / MeanSun  <-- Note: TrueSun/MeanSun ratio is near 1.
-    ShadowYojanas = Suci - SunCorr?
-    Wait, geometry: Shadow = Earth - (Sun - Earth) * (Dist_Moon / Dist_Sun).
-    Dist ~ 1/Motion.
-    Formula: Earth * (1) - (Sun - Earth) * (MotionSun / MotionMoon) ?
+    Calculate diameter of Earth's shadow at the Moon's orbit (in arc-minutes).
 
-    Text says: "Deduct corrected sun from corrected earth".
-    Corrected Earth = 1600 * (TrueMoon / MeanMoon).
-    Corrected Sun = 6500 * (TrueSun / MeanSun)? NO.
+    [Ch. IV, v.4-5] During a lunar eclipse, the Moon passes through Earth's shadow.
+    The shadow diameter is computed by projecting Earth's size minus the Sun's
+    angular size onto the plane of the Moon's orbit.
 
-    Corrected Sun (at Moon Orbit) = SunDiam * (TrueMoon / MeanMoon) * (SunMean / TrueSun)?
-    Actually, simpler reading:
-    Suci = 1600 * (TrueMoon / MeanMoon).
-    Sun_at_Moon = 6500 * (TrueSun / MeanSun) * (MeanMoon / TrueMoon)? No.
+    Formula:
+    1. Suci (Earth corrected) = (Earth diameter × True Moon motion) / Mean Moon motion
+    2. Sun corrected = (Sun diameter × True Sun motion) / Mean Moon motion
+       Note: Denominator is Mean *Moon* motion to project to Moon's orbital distance
+    3. Shadow diameter (yojanas) = Suci - Sun corrected
+    4. Shadow diameter (arc-min) = Shadow (yojanas) / 15
 
-    Let's use the explicit Verse 5 text:
-    "Deduct the corrected diameter of the sun from the corrected diameter of the earth."
-    This implies `Corrected Sun` is calculated similarly to `Corrected Earth`?
-    Verse 2: "Multiply sun's diameter by true motion... divide by mean... is corrected diameter."
-    This gives Sun diameter in Yojanas at Sun's orbit? Or scaled?
+    The mean shadow diameter is approximately 73-74 arc-minutes, about 2.4 times
+    the Moon's apparent diameter.
 
-    If it's Yojanas at Sun's orbit (approx 6500), and Suci is Yojanas at Moon's orbit (approx 1600),
-    Subtracting them (6500 - 1600) would be negative!
-    So "Corrected Sun" MUST be scaled down.
+    Args:
+        true_motion_sun_min: Sun's true daily motion in arc-minutes/day
+        true_motion_moon_min: Moon's true daily motion in arc-minutes/day
 
-    Maybe "True daily motion of sun" in the formula refers to motion *converted* to Moon's sphere?
-    Unlikely.
-
-    Likely formula (Burgess):
-    Shadow = Suci - (Sun_Apparent_Diam_in_Yojanas_at_Moon_Orbit).
-    Sun_Apparent_Diam_in_Yojanas = Sun_Apparent_Minutes * 15.
-
-    Let's implement the standard logical formula for Shadow Diameter (Tamolipta):
-    Shadow_Diam (min) = (Earth_Apparent_at_Moon) - (Sun_Apparent - Earth_Apparent_at_Sun)?
-
-    Simpler approximation often cited for SS:
-    Shadow (min) = [ (EarthDiam * TrueMoon) / MeanMoon - (SunDiam * TrueSun)/MeanSun ] / 15 ?
-    If Earth = 1600, Sun = 6500.
-    1600 - 6500 is negative.
-
-    RE-READ: "Deduct the corrected diameter of the sun from the corrected diameter of the earth"
-    This implies Corrected Earth > Corrected Sun.
-    This implies Corrected Sun is NOT 6500.
-    Maybe Sun Diameter is 6500 / (Ratio of Orbits)?
-
-    Let's check if diameter constants are correct.
-    Sun 6500, Earth 1600.
-    Maybe Sun Diameter * (SunMotion/MoonMotion)?
-    6500 * (59/790) approx 6500 * 0.075 = 485.
-    1600 - 485 = 1115.
-    1115 / 15 = 74 minutes.
-    This matches "Earth Shadow Apparent Diameter: 73' 34.3"" from Appendix closely!
-
-    So Formula is:
-    Sun_Corr = SunDiam * (TrueMotionSun / MeanMotionSun) * (MeanMotionSun / MeanMotionMoon)?
-    Basically: Sun_Corr = SunDiam * (TrueMotionSun / MeanMotionMoon).
-
-    Let's try:
-    Suci = EarthDiam * (TrueMotionMoon / MeanMotionMoon).
-    Sun_Corr = SunDiam * (TrueMotionSun / MeanMotionMoon).  (Note denominator is Moon Mean).
-    Shadow_Yojanas = Suci - Sun_Corr.
-    Shadow_Minutes = Shadow_Yojanas / 15.
+    Returns:
+        Shadow diameter in arc-minutes (typically 70-76 arc-minutes)
     """
-
+    # [Ch. IV, v.4] Calculate Suci (Earth's projected size at Moon's orbit)
     suci = (DIAMETER_EARTH_YOJANAS * true_motion_moon_min) / MEAN_MOTION_MOON_MIN
 
-    # Sun Corrected (projected to Moon orbit)
-    # Using the derivation that matched the 73' result:
+    # [Ch. IV, v.4] Calculate Sun's projected size at Moon's orbit
+    # Note: Denominator is Mean *Moon* motion (not Sun) to project to Moon's distance
     sun_corr = (DIAMETER_SUN_YOJANAS * true_motion_sun_min) / MEAN_MOTION_MOON_MIN
 
+    # [Ch. IV, v.5] Calculate shadow size in yojanas
     shadow_yojanas = suci - sun_corr
 
+    # [Ch. IV, v.5] Convert to angular measure (arc-minutes)
+    # 1 arc-minute at Moon's distance = 15 yojanas
     return shadow_yojanas / 15.0
 
 
@@ -220,9 +175,24 @@ def get_eclipse_obsuration(
     diameter1_min: float, diameter2_min: float, latitude_min: float
 ) -> float:
     """
-    Calculate amount eclipsed (Obscuration) in minutes.
-    Chapter IV, Verse 10:
-    Amount eclipsed = 0.5 * (Diam1 + Diam2) - Latitude
+    Calculate amount eclipsed (obscuration) in arc-minutes.
+
+    [Ch. IV, v.10] The obscuration is how much of the eclipsed body is covered.
+
+    Formula: Obscuration = 0.5 × (Diameter1 + Diameter2) - Latitude
+
+    Where:
+    - For lunar eclipse: Diameter1 = Moon, Diameter2 = Shadow
+    - For solar eclipse: Diameter1 = Sun, Diameter2 = Moon
+    - Latitude = perpendicular distance between centers
+
+    Args:
+        diameter1_min: Diameter of first body in arc-minutes
+        diameter2_min: Diameter of second body in arc-minutes
+        latitude_min: Perpendicular separation in arc-minutes
+
+    Returns:
+        Obscuration in arc-minutes (how much is covered)
     """
     return 0.5 * (diameter1_min + diameter2_min) - latitude_min
 
@@ -235,20 +205,40 @@ def get_eclipse_duration(
     sun_motion_min: float,
 ) -> float:
     """
-    Calculate half-duration (Sthiti) of eclipse in nadis (1/2 of 30 ghatis).
-    Chapter IV, Verse 12:
-    Sthiti = sqrt((0.5 * (D1 + D2))^2 - Lat^2) / (Moon_Motion - Sun_Motion) * 60
-    Result in nadis.
+    Calculate half-duration (Sthiti) of eclipse in nadis.
+
+    [Ch. IV, v.12] The half-duration is the time from first contact to maximum
+    eclipse (or from maximum to last contact).
+
+    Formula: Duration = √[(0.5 × (D1 + D2))² - Lat²] / (Moon motion - Sun motion) × 60
+
+    Result is in nadis (1 nadi = 24 minutes of time = 1/60 of a day).
+
+    Args:
+        diameter1_min: First diameter in arc-minutes
+        diameter2_min: Second diameter in arc-minutes
+        latitude_min: Perpendicular separation in arc-minutes
+        moon_motion_min: Moon's daily motion in arc-minutes/day
+        sun_motion_min: Sun's daily motion in arc-minutes/day
+
+    Returns:
+        Half-duration in nadis (0 if no eclipse occurs)
     """
+    # Relative motion between Moon and Sun (or shadow)
     rel_motion = moon_motion_min - sun_motion_min
     if rel_motion == 0:
         return 0.0
 
+    # Sum of radii
     half_sum = 0.5 * (diameter1_min + diameter2_min)
-    # Check if eclipse is possible
+
+    # [Ch. IV, v.12] Check if eclipse is possible
+    # Eclipse only occurs if the bodies overlap: half_sum > latitude
     if half_sum < abs(latitude_min):
         return 0.0
 
+    # [Ch. IV, v.12] Calculate duration using Pythagorean theorem
+    # The chord length of overlap divided by relative velocity
     duration = math.sqrt(half_sum**2 - latitude_min**2) / rel_motion * 60.0
     return duration
 

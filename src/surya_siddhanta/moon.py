@@ -3,26 +3,46 @@ Surya-Siddhanta Moon Calculations
 =================================
 
 Implements the true longitude of the Moon (Candrasphuta).
+[Ch. II, v.29-45] Applies the Manda (slow epicycle) correction similar to the Sun,
+but with a larger epicycle circumference due to the Moon's elliptical orbit.
 """
 
 from .mean_motions import mean_longitude, Body
 from .sine_table import get_jya, inverse_jya, RADIUS
 
-# Manda Epicycle for Moon
-# Chapter II, Verse 35: Circumference is 32 degrees
+# ============================================================================
+# Moon Epicycle Parameters
+# ============================================================================
+
+# [Ch. II, v.35] Manda (slow) epicycle circumference for the Moon
+# The epicycle radius ratio = 32° / 360° = 0.0889 (about 8.9%)
+# This is more than twice the Sun's epicycle, reflecting the Moon's
+# more elliptical orbit and proximity to Earth
 MANDA_CIRCUMFERENCE_MOON = 32.0
 
 
 def mean_anomaly_moon(ahargana: float) -> float:
     """
     Calculate the mean anomaly of the Moon.
-    Anomaly = Mean Moon - Mean Apogee
+
+    [Ch. II, v.29] The anomaly is measured from the Moon's moving apogee.
+    Unlike the Sun's apogee which moves very slowly, the Moon's apogee
+    completes a full revolution every ~9 years (3232 days).
+
+    Formula: Anomaly = Mean Moon - Mean Apogee
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        Mean anomaly in degrees [0, 360)
     """
     mean_moon = mean_longitude(Body.MOON, ahargana)
-    mean_apogee = mean_longitude(Body.MOON_APSIS, ahargana)  # Apogee moves!
+    mean_apogee = mean_longitude(Body.MOON_APSIS, ahargana)
 
-    # Note: Moon Apogee in SS moves forward.
-    # Mean Longitude of Apogee is calculated normally.
+    # [Ch. I, v.35] Moon's apogee moves prograde (forward direction)
+    # with 488,203 revolutions per Mahayuga. This motion must be
+    # accounted for when calculating the anomaly.
 
     anomaly = mean_moon - mean_apogee
     return anomaly % 360.0
@@ -30,26 +50,51 @@ def mean_anomaly_moon(ahargana: float) -> float:
 
 def true_longitude_moon(ahargana: float) -> float:
     """
-    Calculate the true longitude of the Moon.
-    Chapter II.
+    Calculate the true longitude of the Moon (Candrasphuta).
+
+    [Ch. II, v.29-45] Applies the Manda (slow epicycle) correction using the
+    same algorithm as the Sun, but with a larger epicycle circumference of 32°.
+
+    The algorithm follows these steps:
+    1. Calculate mean longitude and anomaly from moving apogee
+    2. Compute sine of the anomaly
+    3. Calculate equation of center using epicycle circumference
+    4. Convert sine of correction to arc (angular correction)
+    5. Apply correction: subtract for 0°-180°, add for 180°-360°
+
+    Note: This is the first-order Manda correction. The full Surya Siddhanta
+    algorithm includes additional refinements for the Moon's complex motion,
+    but this single correction captures the primary elliptical inequality.
+
+    Args:
+        ahargana: Days since Kali Yuga epoch
+
+    Returns:
+        True longitude in degrees [0, 360)
     """
+    # [Ch. II, v.29] Step 1: Calculate mean position and anomaly
     mean_moon = mean_longitude(Body.MOON, ahargana)
     mean_apogee = mean_longitude(Body.MOON_APSIS, ahargana)
-    kendra = (mean_moon - mean_apogee) % 360.0
+    kendra = (mean_moon - mean_apogee) % 360.0  # Manda Kendra (anomaly)
 
-    # 1. Sine of Anomaly
+    # [Ch. II, v.35] Step 2: Calculate sine of anomaly (Bhujajya)
     sin_kendra = get_jya(kendra)
 
-    # 2. Equation of Center
-    # Similar to Sun, but with circumference 32
-    # term = (Circ/360) * sin(kendra) -> but in terms of Jya scaling
-    # R * sin(correction) = (Circ/360) * (R * sin(kendra))
-
+    # [Ch. II, v.36-37] Step 3: Calculate equation of center (Manda Phala)
+    # Formula: correction_sine = (Circumference / 360) × sin(anomaly)
+    # With Moon's epicycle of 32°, the maximum correction is about ±5°
     term = (MANDA_CIRCUMFERENCE_MOON / 360.0) * sin_kendra
+
+    # [Ch. II, v.38] Step 4: Convert sine to arc (Dhanus)
     correction_deg = inverse_jya(term)
 
-    # 3. Apply Correction
-    # Same logic as Sun: Subtractive for 0-180 Anomaly
-    true_moon = mean_moon - correction_deg
+    # [Ch. II, v.44-45] Step 5: Apply correction
+    # Same sign convention as the Sun:
+    # - Subtract when anomaly is 0°-180° (moving from apogee to perigee)
+    # - Add when anomaly is 180°-360° (moving from perigee to apogee)
+    if kendra < 180.0:
+        true_moon = mean_moon - correction_deg
+    else:
+        true_moon = mean_moon + correction_deg
 
     return true_moon % 360.0

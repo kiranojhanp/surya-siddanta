@@ -4,179 +4,124 @@ Surya-Siddhanta Geodesy & Spherical Astronomy
 
 Implements calculations for declination (Kranti), right ascension,
 ascensional difference (Cara), day length, gnomon rules, and shadow calculations.
-Chapter III.
+[Ch. III] Spherical astronomy for observers at different latitudes.
 """
 
 import math
 from .sine_table import get_jya, get_kojya, inverse_jya, RADIUS
 
-# Obliquity of Ecliptic (Parama Kranti)
-# "The sine of greatest declination is 1397" (Verse 59-60 of Ch II?)
-# Wait, Chapter II verse 28 says "Sine of greatest declination is 1397".
-# 1397 / 3438 = sin(epsilon) -> epsilon approx 24 degrees.
-SINE_MAX_DECLINATION = 1397.0
-OBLIQUITY_DEG = inverse_jya(SINE_MAX_DECLINATION)  # Should be close to 24
+# ============================================================================
+# Obliquity Constants
+# ============================================================================
 
-# Right Ascension Equivalents for Signs (Chapter III)
-# From extracted text: First sign 27°50' (1670'), Second 1795', Third 1985'
-# Complete 12-sign table from Chapter III
+# [Ch. II, v.28] Obliquity of the ecliptic (Parama Kranti)
+# The sine of greatest declination = 1397 (when R = 3438)
+# This corresponds to the tilt of Earth's axis: arcsin(1397/3438) ≈ 24°
+SINE_MAX_DECLINATION = 1397.0
+OBLIQUITY_DEG = inverse_jya(SINE_MAX_DECLINATION)  # ≈ 24°
+
+# ============================================================================
+# Right Ascension Table
+# ============================================================================
+# [Ch. III] Right ascension values for the twelve zodiac signs in arc-minutes
+# These represent the time (converted to arc) each sign takes to rise at
+# the equator. The values are symmetric around solstices.
+
 RIGHT_ASCENSION_SIGNS = {
-    0: 1670.0,  # Aries: 27°50' = 27.8333 deg = 1670 min
-    1: 1795.0,  # Taurus
-    2: 1985.0,  # Gemini
-    3: 3465.0 - 1670.0,  # Cancer = quadrant - first = 1785'
-    4: 3465.0 - 1795.0,  # Leo = 1670'
-    5: 3465.0 - 1985.0,  # Virgo = 1480'
-    6: 3465.0 - 1670.0,  # Libra = 1785'
-    7: 3465.0 - 1795.0,  # Scorpio = 1670'
-    8: 3465.0 - 1985.0,  # Sagittarius = 1480'
-    9: 3465.0 - 1670.0,  # Capricorn = 1785'
+    0: 1670.0,  # [Ch. III] Aries: 27°50' = 1670 arc-minutes
+    1: 1795.0,  # [Ch. III] Taurus
+    2: 1985.0,  # [Ch. III] Gemini (longest - near summer solstice)
+    3: 3465.0 - 1670.0,  # Cancer = 1795' (symmetric with Taurus)
+    4: 3465.0 - 1795.0,  # Leo = 1670' (symmetric with Aries)
+    5: 3465.0 - 1985.0,  # Virgo = 1480' (symmetric with Pisces)
+    6: 3465.0 - 1670.0,  # Libra = 1795' (symmetric with Aries)
+    7: 3465.0 - 1795.0,  # Scorpio = 1670' (symmetric with Taurus)
+    8: 3465.0 - 1985.0,  # Sagittarius = 1480' (shortest - near winter solstice)
+    9: 3465.0 - 1670.0,  # Capricorn = 1795'
     10: 3465.0 - 1795.0,  # Aquarius = 1670'
     11: 3465.0 - 1985.0,  # Pisces = 1480'
 }
 
-# Cara (ascensional difference) for 38°54' latitude (from Chapter III)
-# T = 578', G = 1061', C = 1263'
-# Ascensional difference points: AT = 1092', TG = 1312', GC = 1733', CL = 2187'
+# ============================================================================
+# Cara Values (for reference latitude 38°54')
+# ============================================================================
+# [Ch. III] Ascensional difference values for specific latitude
+# Used historically for Ujjain (23°11') or other reference locations
+# These demonstrate the calculation method but vary by latitude
+
 CARA_VALUES_LAT_38_54 = {
-    "T": 578.0,
-    "G": 1061.0,
-    "C": 1263.0,
-    "AT": 1092.0,
-    "TG": 1312.0,
-    "GC": 1733.0,
-    "CL": 2187.0,
+    "T": 578.0,  # Taurus point
+    "G": 1061.0,  # Gemini point
+    "C": 1263.0,  # Cancer point
+    "AT": 1092.0,  # Aries to Taurus
+    "TG": 1312.0,  # Taurus to Gemini
+    "GC": 1733.0,  # Gemini to Cancer
+    "CL": 2187.0,  # Cancer to Libra
 }
 
+# ============================================================================
+# Gnomon (Shanku) Constants
+# ============================================================================
 
-# ==========================
-# GNOMON (CHANKU) RULES
-# ==========================
-
-GNOMON_DIGITS = 12  # Standard gnomon length in digits (angula)
+# [Ch. III, v.12-18] Standard gnomon length
+# A gnomon is a vertical stick used for shadow measurements
+GNOMON_DIGITS = 12  # Length in digits (angulas), a traditional unit
 
 
 def get_gnomon_shadow_from_latitude(latitude_deg: float) -> float:
     """
-    Calculate equinoctial shadow (chayabhaga) from latitude.
-    Chapter III, Verse 12-18:
-    Palabha (shadow at equinox) = 12 * tan(latitude)
+    Calculate equinoctial shadow (Chayabhaga) from latitude.
 
-    Returns shadow length in digits.
+    [Ch. III, v.12-18] At the equinoxes, when the Sun's declination is zero,
+    the noon shadow length is directly related to the observer's latitude.
+
+    Formula: Shadow = Gnomon × tan(latitude)
+    With standard gnomon of 12 digits: Shadow = 12 × tan(latitude)
+
+    Args:
+        latitude_deg: Observer's latitude in degrees
+
+    Returns:
+        Shadow length in digits (angulas)
     """
     sin_lat = get_jya(latitude_deg)
     cos_lat = get_kojya(latitude_deg)
 
     if abs(cos_lat) < 1e-6:
-        return float("inf")  # Pole
+        return float("inf")  # At poles, shadow is infinite
 
     tan_lat = sin_lat / cos_lat
     shadow_digits = 12.0 * tan_lat
     return shadow_digits
 
 
-def get_latitude_from_shadow_noon(
-    shadow_digits: float, declination_deg: float = 0.0
-) -> float:
-    """
-    Calculate latitude from shadow at noon.
-    Chapter III, Verses 13-17:
-
-    When sun is at zenith (no declination):
-    latitude = 90 - atan(shadow/12)
-
-    When declination is known:
-    More complex formula involving zenith distance.
-
-    Simplified: Uses equinoctial shadow formula reversed.
-    """
-    # For simplifed implementation, assume noon and no declination
-    # Latitude = 90 - atan(shadow/12)
-    lat_rad = math.atan(shadow_digits / 12.0)
-    latitude = math.degrees(lat_rad)
-
-    return latitude
-
-
-def get_shadow_length_from_altitude(
-    altitude_deg: float, gnomon_length: float = GNOMON_DIGITS
-) -> float:
-    """
-    Calculate shadow length from sun's altitude.
-    Chapter III, Verse 17-20:
-    Shadow = (Gnomon length * cos(altitude)) / tan(altitude)
-
-    Or using sine/cosine tables:
-    Base = Gnomon * sin(altitude) ???
-
-    Standard trigonometric formula:
-    shadow = gnomon / tan(altitude)
-    """
-    # Convert altitude to radians for tan calculation
-    alt_rad = math.radians(altitude_deg)
-
-    if abs(altitude_deg) < 0.1:
-        return float("inf")  # Sun at zenith, no shadow
-
-    tan_alt = math.tan(alt_rad)
-    shadow_digits = gnomon_length / tan_alt
-
-    return shadow_digits
-
-
-def get_altitude_from_shadow(gnomon_length: float, shadow_digits: float) -> float:
-    """
-    Calculate sun's altitude from shadow length.
-    Chapter III, Verse 17-20:
-    tan(altitude) = Gnomon / Shadow
-    """
-    tan_alt = gnomon_length / shadow_digits
-    altitude_rad = math.atan(tan_alt)
-    altitude_deg = math.degrees(altitude_rad)
-    return altitude_deg
-
-
-def get_hypotenuse_from_shadow(gnomon_length: float, shadow_digits: float) -> float:
-    """
-    Calculate hypotenuse from gnomon and shadow.
-    Chapter III, Verse 7:
-    Hypotenuse = sqrt(Gnomon^2 + Shadow^2)
-    """
-    return math.sqrt(gnomon_length**2 + shadow_digits**2)
-
-
-def get_sun_altitude_from_hypotenuse(
-    hypotenuse_digits: float, gnomon_length: float = GNOMON_DIGITS
-) -> float:
-    """
-    Calculate sun's altitude from hypotenuse.
-    Chapter III, Verse 8:
-    sin(altitude) = Gnomon / Hypotenuse
-    """
-    sin_alt = gnomon_length / hypotenuse_digits
-    altitude_rad = math.asin(sin_alt)
-    altitude_deg = math.degrees(altitude_rad)
-    return altitude_deg
-
-
-# ==========================
-# CORE FUNCTIONS
-# ==========================
-
-
 def get_declination(longitude: float) -> float:
     """
     Calculate the declination (Kranti) of a point on the ecliptic.
-    Chapter III, Verse 59-60:
-    R sin(delta) = (sin(lambda) * 1397) / R
+
+    [Ch. III, v.59-60] Declination is the angular distance of a celestial body
+    north or south of the celestial equator. For a point on the ecliptic:
+
+    Formula: R × sin(δ) = sin(λ) × Sine_Max_Decl
+    Where δ = declination, λ = ecliptic longitude
+
+    This gives the Sun's declination as it moves through the zodiac, varying
+    from +24° at summer solstice to -24° at winter solstice.
+
+    Args:
+        longitude: Ecliptic longitude in degrees
+
+    Returns:
+        Declination in degrees [-24, +24]
     """
-    # 1. Sine of Longitude (Bhuja)
+    # [Ch. III, v.59] Step 1: Calculate sine of longitude (Bhuja)
     sin_long = get_jya(longitude)
 
-    # 2. Sine of Declination
+    # [Ch. III, v.60] Step 2: Calculate sine of declination
+    # sin(δ) = sin(λ) × sin(ε) where ε = obliquity
     sin_decl = (sin_long * SINE_MAX_DECLINATION) / RADIUS
 
-    # 3. Arc
+    # [Ch. III, v.60] Step 3: Convert to arc angle
     declination = inverse_jya(sin_decl)
     return declination
 
