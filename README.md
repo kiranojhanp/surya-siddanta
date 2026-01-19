@@ -6,6 +6,8 @@
 
 [![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Public%20Domain-green.svg)](LICENSE)
+[![CI](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/ci.yml/badge.svg)](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/ci.yml)
+[![Release](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/release.yml/badge.svg)](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/release.yml)
 
 [Features](#features) •
 [Installation](#installation) •

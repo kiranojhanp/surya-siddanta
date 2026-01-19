@@ -5,6 +5,8 @@ Surya-Siddhanta Library
 A faithful implementation of the Surya-Siddhanta in Python.
 """
 
+__version__ = "0.1.0"
+
 from .time import days_since_kali, gregorian_to_jdn
 from .sun import true_longitude_sun, mean_anomaly_sun
 from .moon import true_longitude_moon, mean_anomaly_moon
