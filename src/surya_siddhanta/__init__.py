@@ -21,7 +21,6 @@ from .calendar import (
     get_solar_month_name,
     get_paksha,
     is_adhimasa,
-    is_kshaya,
     get_ayananta,
     get_season,
 )
@@ -46,9 +45,6 @@ from .geodesy import (
     get_lagna,
     get_lagna_rising_time,
     get_gnomon_shadow_from_latitude,
-    get_latitude_from_shadow_noon,
-    get_shadow_length_from_altitude,
-    get_altitude_from_shadow,
 )
 from .angles import (
     deg_to_decimal,
@@ -81,7 +77,6 @@ __all__ = [
     "get_solar_month_name",
     "get_paksha",
     "is_adhimasa",
-    "is_kshaya",
     "get_ayananta",
     "get_season",
     "get_earth_shadow_diameter",
@@ -102,9 +97,6 @@ __all__ = [
     "get_lagna",
     "get_lagna_rising_time",
     "get_gnomon_shadow_from_latitude",
-    "get_latitude_from_shadow_noon",
-    "get_shadow_length_from_altitude",
-    "get_altitude_from_shadow",
     "deg_to_decimal",
     "decimal_to_dms",
     "sign_longitude_to_deg",

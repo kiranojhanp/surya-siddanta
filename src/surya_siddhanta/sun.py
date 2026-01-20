@@ -9,15 +9,51 @@ mean longitude to true longitude.
 
 from .mean_motions import mean_longitude, Body
 from .constants import APOGEE_SUN
-from .sine_table import get_jya, inverse_jya, RADIUS
+from .sine_table import get_jya, get_kojya, inverse_jya, RADIUS
 
 # ============================================================================
 # Sun Epicycle Parameters
 # ============================================================================
 
 # [Ch. II, v.34] Manda (slow) epicycle circumference for the Sun
-# The epicycle radius ratio = 14° / 360° = 0.0389 (about 3.9%)
-MANDA_CIRCUMFERENCE_SUN = 14.0
+# The circumference varies between even and odd quadrants:
+# - Even quadrant (0°, 180°): 14°
+# - Odd quadrant (90°, 270°): 13° 40' = 13.667°
+# This models the slight asymmetry in the Sun's apparent motion.
+MANDA_CIRCUMFERENCE_SUN_EVEN = 14.0  # At quadrant boundaries 0°, 180°
+MANDA_CIRCUMFERENCE_SUN_ODD = 13.0 + (40.0 / 60.0)  # At 90°, 270° = 13.667°
+
+
+def get_variable_circumference_sun(kendra: float) -> float:
+    """
+    Calculate the variable epicycle circumference for the Sun.
+
+    [Ch. II, v.34, v.38] The epicycle circumference varies with the anomaly:
+    - Maximum (14°) at even quadrant points (0°, 180°)
+    - Minimum (13°40') at odd quadrant points (90°, 270°)
+
+    Formula: C = C_even - [(C_even - C_odd) × |sin(kendra)| / R]
+
+    This interpolation uses the Bhuja (sine of anomaly) to smoothly
+    transition between the even and odd values.
+
+    Args:
+        kendra: Anomaly (Manda Kendra) in degrees
+
+    Returns:
+        Interpolated circumference in degrees
+    """
+    # [Ch. II, v.38] Get the Bhuja (sine of anomaly) for interpolation
+    jya = abs(get_jya(kendra))
+
+    # [Ch. II, v.38] Calculate correction
+    diff = MANDA_CIRCUMFERENCE_SUN_EVEN - MANDA_CIRCUMFERENCE_SUN_ODD
+    correction = (diff * jya) / RADIUS
+
+    # Subtract correction from even value
+    circumference = MANDA_CIRCUMFERENCE_SUN_EVEN - correction
+
+    return circumference
 
 
 def mean_anomaly_sun(ahargana: float) -> float:
@@ -70,14 +106,18 @@ def true_longitude_sun(ahargana: float) -> float:
     # This represents the projection of the epicycle radius onto the line of sight
     sin_kendra = get_jya(kendra)
 
-    # [Ch. II, v.36-37] Step 3: Calculate equation of center (Manda Phala)
+    # [Ch. II, v.34, v.39-40] Step 3: Calculate variable epicycle circumference
+    # The circumference varies with anomaly: 14° at even quadrants, 13°40' at odd
+    circumference = get_variable_circumference_sun(kendra)
+
+    # [Ch. II, v.36-37] Step 3b: Calculate equation of center (Manda Phala)
     # The correction is proportional to the epicycle size and sine of anomaly
     #
     # Formula: correction_sine = (Circumference / 360) × sin(anomaly)
     #
     # This gives R × sin(correction_angle), where R = 3438
-    # The epicycle circumference (14°) divided by 360° gives the radius ratio
-    term = (MANDA_CIRCUMFERENCE_SUN / 360.0) * sin_kendra
+    # The epicycle circumference divided by 360° gives the radius ratio
+    term = (circumference / 360.0) * sin_kendra
 
     # [Ch. II, v.38] Step 4: Convert sine to arc (Dhanus)
     # This transforms the sine value back to the angular correction amount
