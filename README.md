@@ -216,6 +216,52 @@ print(f"Tithi: {tithi:.1f}")
 print(f"Nakshatra: {nakshatra:.1f}")
 ```
 
+## Testing
+
+### Comprehensive Test Suite
+
+The project includes a rigorous test suite that compares Surya Siddhanta calculations against modern astronomical ephemeris data using the **skyfield** library.
+
+```bash
+# Install test dependencies
+pip install -r requirements-test.txt
+
+# Run comprehensive tests
+pytest tests/test_comprehensive.py -v
+
+# Run with coverage
+pytest tests/test_comprehensive.py -v --cov=src/surya_siddhanta --cov-report=html
+
+# Run only specific test categories
+pytest tests/test_comprehensive.py::TestTrigonometryAccuracy -v
+pytest tests/test_comprehensive.py::TestSolarPositionAccuracy -v
+pytest tests/test_comprehensive.py::TestLunarPositionAccuracy -v
+```
+
+### Test Categories
+
+| Test Class | Description | Expected Accuracy |
+|-----------|-------------|-------------------|
+| `TestTrigonometryAccuracy` | 24-value sine table precision | ±2 units (R=3438) |
+| `TestSolarPositionAccuracy` | Solar longitude verification | 5-10° (ancient model) |
+| `TestLunarPositionAccuracy` | Lunar longitude verification | 8-12° (ancient model) |
+| `TestPlanetaryPositionAccuracy` | All 5 planets positions | 5-15° (varies by planet) |
+| `TestGeodesyAccuracy` | Declination, day length, lagna | 3-5° (geographic) |
+| `TestCalendarCalculations` | Tithi, Nakshatra, Yoga, Karana | Cycle verification |
+| `TestEclipseCalculations` | Eclipse parameters | Magnitude/duration sanity |
+| `TestRetrogradeDetection` | Retrograde motion ranges | Fixed angle ranges |
+
+### Accuracy Notes
+
+The Surya Siddhanta is expected to show deviations from modern calculations:
+
+- **Ancient epicycle model** vs Newtonian/relativistic physics
+- **No perturbation corrections** from other bodies
+- **Fixed orbital elements** (no precession of equinoxes)
+- **Simplified spherical astronomy** models
+
+The test suite uses tolerance ranges based on historical astronomical expectations rather than modern precision standards.
+
 ## Project Structure
 
 ```mermaid
