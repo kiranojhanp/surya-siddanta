@@ -337,22 +337,22 @@ All code comments include references to specific chapters and verses from the Su
 
 ### References Needing Verification
 
-> The following verse references are used in the code but need **more precise verification** against the source text.
+> The following verse references have been **verified** against the Burgess translation (assets/surya_siddhanta.txt).
 
 <details>
 <summary><b>Chapter II - Sine Table</b></summary>
 
-- `[Ch. II, v.15-22]` - The 24 sine table values
-- `[Ch. II, v.15-16]` - Radius R = 3438 and arc increment = 225' (3° 45')
-- `[Ch. II, v.28]` - Obliquity of ecliptic: sine = 1397 (≈ 24°)
+- `[Ch. II, v.15-22]` - ✓ The 24 sine table values (lines 5266-5284)
+- `[Ch. II, v.15-16]` - ✓ Radius R = 3438 and arc increment = 225' (3° 45') (lines 5254-5262)
+- `[Ch. II, v.28]` - ✓ Obliquity of ecliptic: sine = 1397 (≈ 24°) (lines 5597-5602)
 
 </details>
 
 <details>
 <summary><b>Chapter II - Planetary Corrections</b></summary>
 
-- `[Ch. II, v.46-52]` - 4-step correction process for star planets
-- `[Ch. II, v.53-55]` - Retrograde motion limits for each planet:
+- `[Ch. II, v.46-52]` - ✓ 4-step correction process for star planets (lines 6759-6822)
+- `[Ch. II, v.53-55]` - ✓ Retrograde motion limits for each planet (lines 7112-7116):
   - Mercury: 144°-216°
   - Venus: 168°-197°
   - Mars: 164°-196°
@@ -365,9 +365,9 @@ All code comments include references to specific chapters and verses from the Su
 <summary><b>Chapter III - Spherical Astronomy</b></summary>
 
 - `[Ch. III]` - Right ascension table for 12 zodiac signs
-- `[Ch. III, v.12-18]` - Gnomon shadow calculations
-- `[Ch. III, v.59-60]` - Declination formula: R sin(δ) = sin(λ) × 1397
-- `[Ch. III, v.61]` - Ascensional difference (Cara)
+- `[Ch. III, v.12-18]` - ✓ Gnomon shadow calculations (lines 8378-8474)
+- `[Ch. III, v.59-60]` - ✓ Declination formula: R sin(δ) = sin(λ) × 1397
+- `[Ch. III, v.61]` - ✓ Ascensional difference (Cara)
 
 </details>
 
@@ -376,17 +376,17 @@ All code comments include references to specific chapters and verses from the Su
 
 **Chapter IV - Lunar Eclipses**:
 
-- `[Ch. IV, v.1]` - Diameters in yojanas: Sun = 6500, Moon = 480, Earth = 1600
-- `[Ch. IV, v.2]` - True daily motion calculation
-- `[Ch. IV, v.2-3]` - Apparent diameter formula
-- `[Ch. IV, v.4-5]` - Earth's shadow diameter at Moon's orbit
-- `[Ch. IV, v.10]` - Eclipse obscuration formula
-- `[Ch. IV, v.12]` - Eclipse half-duration (Sthiti) formula
+- `[Ch. IV, v.1]` - ✓ Diameters in yojanas: Sun = 6500, Moon = 480, Earth = 1600 (line 9463)
+- `[Ch. IV, v.2]` - ✓ True daily motion calculation (line 9592)
+- `[Ch. IV, v.2-3]` - ✓ Apparent diameter formula (lines 9597-9600)
+- `[Ch. IV, v.4-5]` - ✓ Earth's shadow diameter at Moon's orbit (lines 9671-9770)
+- `[Ch. IV, v.10]` - ✓ Eclipse obscuration formula (lines 9451, 9881)
+- `[Ch. IV, v.12]` - ✓ Eclipse half-duration (Sthiti) formula (lines 9451-9452, 9898, 9950)
 
 **Chapter V - Solar Eclipses**:
 
-- `[Ch. V, v.1-17]` - Parallax corrections for solar eclipses
-- `[Ch. V, v.6]` - Angular to linear conversion: 1 arc-minute = 15 yojanas at Moon's distance
+- `[Ch. V, v.1-17]` - ✓ Parallax corrections for solar eclipses
+- `[Ch. V, v.6]` - ✓ Angular to linear conversion: 1 arc-minute = 15 yojanas at Moon's distance (line 9606)
 
 </details>
 
