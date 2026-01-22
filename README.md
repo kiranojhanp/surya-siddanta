@@ -411,6 +411,14 @@ All code comments include references to specific chapters and verses from Surya 
 <details>
 <summary><b>Chapter II - Planetary Corrections</b></summary>
 
+- `[Ch. II, v.34]` - ✓ Manda epicycle circumferences (lines 5799-5805):
+  - Sun: 14° | Moon: 32°
+  - Mars: 75°/72° | Mercury: 30°/28° | Jupiter: 33°/32° | Venus: 12°/11° | Saturn: 49°/48°
+- `[Ch. II, v.36-37]` - ✓ Sighra epicycle circumferences (lines 5806-5813):
+  - Mars: 235°/232° | Mercury: 133°/132° | Jupiter: 70°/72° | Venus: 262°/260° | Saturn: 39°/40°
+- `[Ch. II, v.38]` - ✓ Variable circumference formula (lines 5814-5818)
+- `[Ch. II, v.40]` - ✓ Sighra Kendra definition: Sighra - Planet (found in commentary)
+- `[Ch. II, v.44-45]` - ✓ Sign rules for applying corrections
 - `[Ch. II, v.46-52]` - ✓ 4-step correction process for star planets (lines 6759-6822)
 - `[Ch. II, v.53-55]` - ✓ Retrograde motion limits for each planet (lines 7112-7116):
   - Mercury: 144°-216°
@@ -457,24 +465,21 @@ Contributions are welcome! Areas where help is needed:
 ```mermaid
 %%{init: {'theme':'dark'}}%%
 graph LR
-    A[Contribute] --> B[Verse Verification]
-    A --> C[Testing]
-    A --> D[Calendar Systems]
-    A --> E[Documentation]
-    A --> F[Bug Fixes]
+    A[Contribute] --> B[Testing]
+    A --> C[Calendar Systems]
+    A --> D[Documentation]
+    A --> E[Bug Fixes]
 
-    B --> B1[Verify unverified references]
-    C --> C1[Add test cases]
-    D --> D1[Implement variants]
-    E --> E1[Improve docs & examples]
-    F --> F1[Report & fix errors]
+    B --> B1[Add test cases]
+    C --> C1[Implement variants]
+    D --> D1[Improve docs & examples]
+    E --> E1[Report & fix errors]
 ```
 
-1. **Verse verification**: Help verify "Needs Verification" references against source text
-2. **Testing**: Add test cases for astronomical calculations
-3. **Calendar systems**: Implement additional Hindu calendar variants
-4. **Documentation**: Improve documentation and examples
-5. **Bug fixes**: Report and fix calculation errors
+1. **Testing**: Add test cases for astronomical calculations
+2. **Calendar systems**: Implement additional Hindu calendar variants
+3. **Documentation**: Improve documentation and examples
+4. **Bug fixes**: Report and fix calculation errors
 
 ## References
 
