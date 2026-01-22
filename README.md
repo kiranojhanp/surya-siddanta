@@ -2,12 +2,13 @@
 
 # 🌞 Surya Siddhanta - Python Implementation
 
-### A faithful Python implementation of the ancient Indian astronomical text
+### A faithful Python implementation of ancient Indian astronomical text
 
 [![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Public%20Domain-green.svg)](LICENSE)
 [![CI](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/ci.yml/badge.svg)](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/ci.yml)
 [![Release](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/release.yml/badge.svg)](https://github.com/kiranojhanp/surya-siddanta/actions/workflows/release.yml)
+[![Coverage](https://img.shields.io/badge/coverage-98%25-success.svg)](tests/)
 
 [Features](#features) •
 [Installation](#installation) •
@@ -21,7 +22,7 @@
 
 ## Background
 
-This project implements astronomical calculations from the **Surya Siddhanta**, one of the oldest and most influential texts in Indian astronomy. The implementation is based on the English translation by Rev. Ebenezer Burgess (1858).
+This project implements astronomical calculations from **Surya Siddhanta**, one of oldest and most influential texts in Indian astronomy. The implementation is based on English translation by Rev. Ebenezer Burgess (1858).
 
 > **Source:** [Surya Siddhanta Translation (PDF)](https://classicalastrologer.com/wp-content/uploads/2018/04/surya_siddhanta_english.pdf)
 
@@ -50,13 +51,13 @@ graph LR
    pdftotext surya_siddhanta_english_ocr.pdf surya_siddhanta.txt
    ```
 
-3. **Code Generation**: Fed the extracted text to LLMs (Claude Sonnet 4 and GLM-4.7) which converted the Sanskrit astronomical formulas and procedures into Python code
+3. **Code Generation**: Fed extracted text to LLMs (Claude Sonnet 4 and GLM-4.7) which converted Sanskrit astronomical formulas and procedures into Python code
 
-The resulting `surya_siddhanta.txt` file (included in this repository) served as the reference for implementing all astronomical calculations.
+The resulting `surya_siddhanta.txt` file (included in this repository) served as reference for implementing all astronomical calculations.
 
 ## Features
 
-This implementation covers the major topics from the Surya Siddhanta:
+This implementation covers major topics from Surya Siddhanta:
 
 ```mermaid
 %%{init: {'theme':'dark'}}%%
@@ -193,10 +194,10 @@ pip install -e .
 ## Usage
 
 ```python
-from surya_siddhanta.time import gregorian_to_jdn, days_since_kali
-from surya_siddhanta.sun import true_longitude_sun
-from surya_siddhanta.moon import true_longitude_moon
-from surya_siddhanta.calendar import get_tithi, get_nakshatra
+from surya_siddhanta.time.conversions import gregorian_to_jdn
+from surya_siddhanta.celestial.sun import true_longitude_sun
+from surya_siddhanta.celestial.moon import true_longitude_moon
+from surya_siddhanta.calendar.calendar import get_tithi, get_nakshatra
 
 # Calculate for a specific date
 jdn = gregorian_to_jdn(2024, 1, 15)
@@ -226,17 +227,25 @@ The project includes a rigorous test suite that compares Surya Siddhanta calcula
 # Install test dependencies
 pip install -r requirements-test.txt
 
-# Run comprehensive tests
-pytest tests/test_comprehensive.py -v
+# Run all tests
+pytest tests/ -v
 
 # Run with coverage
-pytest tests/test_comprehensive.py -v --cov=src/surya_siddhanta --cov-report=html
+pytest tests/ --cov=src --cov-report=html
 
-# Run only specific test categories
+# Run specific test categories
 pytest tests/test_comprehensive.py::TestTrigonometryAccuracy -v
 pytest tests/test_comprehensive.py::TestSolarPositionAccuracy -v
 pytest tests/test_comprehensive.py::TestLunarPositionAccuracy -v
 ```
+
+### Coverage
+
+| Metric | Value |
+|--------|-------|
+| **Statements** | 617/627 (98%) |
+| **Tests** | 178 passing, 1 skipped |
+| **Test Files** | 7 comprehensive test suites |
 
 ### Test Categories
 
@@ -264,57 +273,62 @@ The test suite uses tolerance ranges based on historical astronomical expectatio
 
 ## Project Structure
 
+The codebase is organized by domain to maintain clear separation of concerns:
+
 ```mermaid
 %%{init: {'theme':'dark'}}%%
 graph TD
-    A[surya_siddhanta] --> B[constants.py]
-    A --> C[time.py]
-    A --> D[sine_table.py]
-    A --> E[mean_motions.py]
-    A --> F[Celestial Bodies]
-    A --> G[Calculations]
-    A --> H[Calendar]
+    A[surya_siddhanta] --> B[core/]
+    A --> C[time/]
+    A --> D[celestial/]
+    A --> E[geometry/]
+    A --> F[calendar/]
+    A --> G[eclipses/]
 
-    F --> F1[sun.py]
-    F --> F2[moon.py]
-    F --> F3[planets.py]
+    B --> B1[constants.py]
+    B --> B2[sine_table.py]
+    B --> B3[angles.py]
+    B --> B4[utils.py]
 
-    G --> G1[anomalies.py]
-    G --> G2[eclipses.py]
-    G --> G3[geodesy.py]
+    C --> C1[conversions.py]
 
-    H --> H1[calendar.py]
+    D --> D1[sun.py]
+    D --> D2[moon.py]
+    D --> D3[planets.py]
+    D --> D4[mean_motions.py]
+    D --> D5[anomalies.py]
 
-    A --> I[Utilities]
-    I --> I1[angles.py]
-    I --> I2[utils.py]
+    E --> E1[geodesy.py]
+
+    F --> F1[calendar.py]
+
+    G --> G1[eclipses.py]
 ```
 
 <details>
 <summary><b>Detailed Module Descriptions</b></summary>
 
-| Module            | Description                                          |
-| ----------------- | ---------------------------------------------------- |
-| `__init__.py`     | Public API                                           |
-| `constants.py`    | Fundamental constants from the text                  |
-| `time.py`         | Time cycles and Ahargana                             |
-| `sine_table.py`   | 24-point sine table with interpolation               |
-| `mean_motions.py` | Mean longitude calculations                          |
-| `sun.py`          | True Sun longitude (Ravisphuta)                      |
-| `moon.py`         | True Moon longitude (Candrasphuta)                   |
-| `planets.py`      | Star planets (Mars, Mercury, Jupiter, Venus, Saturn) |
-| `anomalies.py`    | Manda and Sighra anomaly calculations                |
-| `eclipses.py`     | Solar and lunar eclipse calculations                 |
-| `geodesy.py`      | Declination, shadows, spherical astronomy            |
-| `calendar.py`     | Panchanga elements (Tithi, Nakshatra, Yoga, Karana)  |
-| `angles.py`       | Angle conversion utilities                           |
-| `utils.py`        | Helper functions                                     |
+| Directory   | Module         | Description                                          |
+| ---------- | -------------- | ---------------------------------------------------- |
+| `core/`      | `constants.py` | Fundamental constants from text                  |
+| `core/`      | `sine_table.py`| 24-point sine table with interpolation               |
+| `core/`      | `angles.py`    | Angle conversion utilities                           |
+| `core/`      | `utils.py`     | Helper functions                                     |
+| `time/`      | `conversions.py`| Time cycles and Ahargana                             |
+| `celestial/`  | `mean_motions.py`| Mean longitude calculations                          |
+| `celestial/`  | `sun.py`       | True Sun longitude (Ravisphuta)                      |
+| `celestial/`  | `moon.py`      | True Moon longitude (Candrasphuta)                   |
+| `celestial/`  | `planets.py`   | Star planets (Mars, Mercury, Jupiter, Venus, Saturn) |
+| `celestial/`  | `anomalies.py` | Manda and Sighra anomaly calculations                |
+| `geometry/`   | `geodesy.py`   | Declination, shadows, spherical astronomy            |
+| `calendar/`   | `calendar.py`   | Panchanga elements (Tithi, Nakshatra, Yoga, Karana)  |
+| `eclipses/`   | `eclipses.py`   | Solar and lunar eclipse calculations                 |
 
 </details>
 
 ## Verse Reference Verification
 
-All code comments include references to specific chapters and verses from the Surya Siddhanta in the format `[Ch. X, v.Y]` (e.g., `[Ch. II, v.34]`). This allows tracing each calculation back to its source in the text.
+All code comments include references to specific chapters and verses from Surya Siddhanta in the format `[Ch. X, v.Y]` (e.g., `[Ch. II, v.34]`). This allows tracing each calculation back to its source in the text.
 
 ### Verified References
 
@@ -436,72 +450,6 @@ All code comments include references to specific chapters and verses from the Su
 
 </details>
 
-## Next Steps
-
-```mermaid
-%%{init: {'theme':'dark'}}%%
-gantt
-    title Development Roadmap (Post-Conversion)
-    dateFormat YYYY-MM-DD
-    axisFormat %b %Y
-
-    section Testing
-    Unit Tests               :a1, 2026-01-20, 14d
-    Historical Verification  :a2, after a1, 21d
-    Cross-validation         :a3, after a2, 14d
-
-    section Calendar Systems
-    Vikram Samvat            :b1, 2026-03-01, 21d
-    Regional Variants        :b2, after b1, 30d
-
-    section Enhancement
-    Documentation            :c1, 2026-01-20, 90d
-    Performance Optimization :c2, 2026-04-15, 14d
-    Extended Features        :c3, 2026-05-01, 30d
-```
-
-### 1. Rigorous Testing
-
-- [ ] **Historical event verification**: Test against known astronomical events (eclipses, planetary positions) with documented dates
-- [ ] **Cross-validation**: Compare outputs with other Panchanga implementations
-- [ ] **Edge case testing**: Test extreme dates, boundary conditions, and special cases
-- [ ] **Unit tests**: Create comprehensive test suite for all modules
-
-### 2. Hindu Calendar Generation
-
-Implement complete calendar generation for:
-
-| Calendar               | Type             | Region            |
-| ---------------------- | ---------------- | ----------------- |
-| **Vikram Samvat**      | Lunar-Solar      | Traditional Hindu |
-| **Shaka Samvat**       | Lunar-Solar      | Indian National   |
-| **Tamil Calendar**     | Solar            | Tamil Nadu        |
-| **Bengali Calendar**   | Solar            | West Bengal       |
-| **Malayalam Calendar** | Solar (Sidereal) | Kerala            |
-
-- Regional variations and local time adjustments
-
-### 3. Documentation Enhancement
-
-- [ ] Add examples for each calendar system
-- [ ] Document differences between various calendar traditions
-- [ ] Create API documentation
-- [ ] Add visualization tools for celestial positions
-
-### 4. Performance Optimization
-
-- [ ] Optimize iterative calculations
-- [ ] Add caching for frequently used values
-- [ ] Profile and improve bottlenecks
-
-### 5. Extended Features
-
-- [ ] Planetary latitudes (deviation from ecliptic)
-- [ ] More detailed eclipse calculations
-- [ ] Rise/set times for celestial bodies
-- [ ] Muhurta (auspicious time) calculations
-- [ ] Hora (planetary hours)
-
 ## Contributing
 
 Contributions are welcome! Areas where help is needed:
@@ -522,7 +470,7 @@ graph LR
     F --> F1[Report & fix errors]
 ```
 
-1. **Verse verification**: Help verify the "Needs Verification" references against the source text
+1. **Verse verification**: Help verify "Needs Verification" references against source text
 2. **Testing**: Add test cases for astronomical calculations
 3. **Calendar systems**: Implement additional Hindu calendar variants
 4. **Documentation**: Improve documentation and examples
@@ -541,9 +489,9 @@ This project is open source. The original Surya Siddhanta text is in the public 
 
 ## Acknowledgments
 
-- **Rev. Ebenezer Burgess** for the English translation (1858)
+- **Rev. Ebenezer Burgess** for English translation (1858)
 - **Claude Sonnet 4 and GLM-4.7** for assistance in code generation
-- **Classical Astrologer website** for hosting the PDF
+- **Classical Astrologer website** for hosting PDF
 - **The ancient rishis (sages)** who composed the original Surya Siddhanta
 
 ---
