@@ -8,6 +8,11 @@ build-backend = "setuptools.build_meta"
  description = "A faithful Python implementation of the ancient Indian astronomical text Surya Siddhanta"
 readme = "README.md"
 requires-python = ">=3.8"
+dependencies = [
+    "numpy>=1.24.0",
+    "skyfield>=1.49",
+]
+
 license = {text = "Public Domain"}
 authors = [
     {name = "Surya Siddhanta Contributors"}
@@ -27,11 +32,23 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/kiranojha/surya-siddanta"
-Repository = "https://github.com/kiranojha/surya-siddanta"
-Issues = "https://github.com/kiranojha/surya-siddanta/issues"
+Homepage = "https://github.com/kiranojha/surya-siddhanta"
+Repository = "https://github.com/kiranojha/surya-siddhanta"
+Issues = "https://github.com/kiranojha/surya-siddhanta/issues"
 
-[tool.setuptools]
-package-dir = {"surya_siddhanta" = "src"}
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "numpy>=1.24.0",
+    "skyfield>=1.49",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
 
 

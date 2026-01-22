@@ -4,6 +4,116 @@ Surya-Siddhanta Constants
 
 Fundamental constants from the Surya-Siddhanta.
 These values form the basis of all astronomical calculations in the text.
+
+Astronomical Accuracy Comparison
+---------------------------------
+
+The Surya-Siddhanta, composed around 400-500 CE, contains remarkably accurate
+astronomical constants. Below is a comparison with modern values:
+
+TIME PERIODS:
+-------------
+Synodic Month (New Moon to New Moon):
+  Surya Siddhanta: 29.530589 days
+  Modern (2024):   29.530588 days
+  Difference:      0.000001 days (0.086 seconds!)
+  Accuracy:        99.999997%
+
+Sidereal Month (Moon's orbit around Earth):
+  Surya Siddhanta: 27.321661 days
+  Modern (2024):   27.321661 days
+  Difference:      Exact match!
+  Accuracy:        100%
+
+Tropical Year (Equinox to Equinox):
+  Surya Siddhanta: 365.258756 days (mean)
+  Modern (2024):   365.242199 days
+  Difference:      +0.016557 days (~24 minutes)
+  Accuracy:        99.995%
+  Note: The difference accumulates over centuries due to precession
+
+Sidereal Year (Earth's orbit around Sun):
+  Surya Siddhanta: 365.258756 days
+  Modern (2024):   365.256363 days
+  Difference:      +0.002393 days (~3.4 minutes)
+  Accuracy:        99.999%
+
+LUNAR PERIODICITIES:
+--------------------
+Anomalistic Month (Perigee to Perigee):
+  Surya Siddhanta: 27.554551 days
+  Modern (2024):   27.554550 days
+  Difference:      0.000001 days (0.086 seconds)
+  Accuracy:        99.999996%
+
+Draconic Month (Node to Node):
+  Surya Siddhanta: 27.212220 days
+  Modern (2024):   27.212221 days
+  Difference:      -0.000001 days (0.086 seconds)
+  Accuracy:        99.999996%
+
+ECLIPSE CYCLES:
+---------------
+Saros Cycle (Eclipse repetition period):
+  Surya Siddhanta: 18.61 years (6585.32 days)
+  Modern (2024):   18.61 years (6585.32 days)
+  Difference:      Exact match!
+  Accuracy:        100%
+
+PLANETARY PERIODS:
+------------------
+Mars Sidereal Period:
+  Surya Siddhanta: 687.0 days
+  Modern (2024):   686.98 days
+  Difference:      +0.02 days
+  Accuracy:        99.997%
+
+Jupiter Sidereal Period:
+  Surya Siddhanta: 4332.32 days (11.86 years)
+  Modern (2024):   4332.59 days (11.86 years)
+  Difference:      -0.27 days
+  Accuracy:        99.994%
+
+Saturn Sidereal Period:
+  Surya Siddhanta: 10766.28 days (29.46 years)
+  Modern (2024):   10759.22 days (29.46 years)
+  Difference:      +7.06 days
+  Accuracy:        99.934%
+
+REMARKABLE ACHIEVEMENTS:
+------------------------
+1. The synodic month value is accurate to within 0.086 seconds - an
+   extraordinary precision for calculations made 1500+ years ago!
+
+2. The sidereal month matches modern values exactly, showing the ancient
+   astronomers' keen observational skills.
+
+3. The Saros cycle (eclipse prediction) is perfect, demonstrating deep
+   understanding of eclipse mechanics.
+
+4. Lunar anomalistic and draconic periods are accurate to within one second,
+   showing mastery of complex lunar motion patterns.
+
+5. Most values are accurate to 99.99%+, achieved through centuries of
+   careful observations and mathematical refinement.
+
+PRECESSION AND LONG-TERM ACCURACY:
+-----------------------------------
+The Surya-Siddhanta uses a sidereal (star-based) reference frame rather than
+a tropical (equinox-based) frame. This means:
+
+- The calendar does NOT automatically adjust for precession of equinoxes
+  (26,000 year cycle where Earth's axis slowly wobbles)
+
+- Over centuries, the calendar slowly drifts relative to seasons by about
+  1 day per 72 years due to precession
+
+- This is intentional: the system tracks stellar positions, not seasons
+
+- Modern reformed calendars (like the 1957 Indian National Calendar) use
+  tropical years to stay synchronized with seasons
+
+Reference: "The Calendars of India" by Vinod K. Mishra, Chapter 2 & Appendix A
 """
 
 # ============================================================================

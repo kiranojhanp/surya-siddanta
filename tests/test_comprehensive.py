@@ -1,3 +1,7 @@
+import sys
+import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import pytest
 import numpy as np
 import os
@@ -473,10 +477,10 @@ class TestCalendarCalculations:
 
         ahargana1 = dt_to_ahargana(dt1)
         ahargana2 = dt_to_ahargana(dt2)
-        nakshatra1 = get_nakshatra(ahargana1)
-        nakshatra2 = get_nakshatra(ahargana2)
+        nakshatra1_idx, _ = get_nakshatra(ahargana1)
+        nakshatra2_idx, _ = get_nakshatra(ahargana2)
 
-        difference = (nakshatra2 - nakshatra1) % 27
+        difference = (nakshatra2_idx - nakshatra1_idx) % 27
         assert 0.8 <= difference <= 1.2
 
     def test_yoga_validity(self):
@@ -484,9 +488,9 @@ class TestCalendarCalculations:
         dt = datetime(2024, 6, 15, 12, 0, 0, tzinfo=timezone.utc)
 
         ahargana = dt_to_ahargana(dt)
-        yoga = get_yoga(ahargana)
+        yoga_idx, _ = get_yoga(ahargana)
 
-        assert 1 <= yoga <= 27
+        assert 1 <= yoga_idx <= 27
 
     def test_karana_count(self):
         """Test that karana cycles correctly."""
