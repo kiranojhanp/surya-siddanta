@@ -6,9 +6,16 @@ Implements time cycles, Ahargana (count of days), and epoch computations.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 from math import floor
-from typing import Tuple
+from typing import Optional, Tuple, TYPE_CHECKING
 import juliandate as jd
+from timezonefinder import TimezoneFinder
+
+if TYPE_CHECKING:
+    from ..geography.location import Location
+
+tz_finder = TimezoneFinder()
 
 # ============================================================================
 # Epoch Definition
@@ -22,22 +29,86 @@ import juliandate as jd
 KALI_EPOCH_JDN = 588465.5
 
 
-def gregorian_to_jdn(year: int, month: int, day: int) -> float:
+def gregorian_to_jdn(
+    year: int,
+    month: int,
+    day: int,
+    hour: int = 12,
+    minute: int = 0,
+    second: int = 0,
+    timezone_offset: float = 0.0,
+) -> float:
     """
-    Convert Gregorian/Julian date to Julian Day Number (JDN).
+    Convert Gregorian/Julian date with time to Julian Day Number (JDN).
 
-    Uses the juliandate library for accurate conversion.
+    Uses the juliandate library for accurate conversion. Handles timezone
+    conversion to UTC automatically.
 
     Args:
         year: Year (negative for BCE)
         month: Month (1-12)
         day: Day of month (1-31)
+        hour: Hour of day (0-23, default: 12 for noon)
+        minute: Minute (0-59, default: 0)
+        second: Second (0-59, default: 0)
+        timezone_offset: Hours from UTC (e.g., IST = 5.5, EST = -5.0, default: 0.0)
 
     Returns:
-        Julian Day Number (JDN) at noon UT
+        Julian Day Number (JDN) in Universal Time (UT)
+
+    Examples:
+        >>> # Date only (defaults to noon UTC)
+        >>> gregorian_to_jdn(2024, 1, 15)
+        2460325.0
+
+        >>> # Date and time in UTC
+        >>> gregorian_to_jdn(2024, 1, 15, 14, 30, 0)
+        2460325.104166667
+
+        >>> # Date and time in IST (UTC+5:30)
+        >>> gregorian_to_jdn(2024, 1, 15, 14, 30, 0, timezone_offset=5.5)
+        2460324.875  # Converts to UTC (09:00)
     """
-    # juliandate uses astronomical year numbering (year 0 = 1 BCE)
-    jdn = jd.from_gregorian(year, month, day, 0, 0, 0)
+    # Convert local time to UTC by subtracting timezone offset
+    utc_hour = hour - timezone_offset
+
+    # Handle day boundary crossings
+    utc_day = day
+    utc_month = month
+    utc_year = year
+
+    if utc_hour < 0:
+        # Time went to previous day
+        utc_hour += 24
+        utc_day -= 1
+        if utc_day < 1:
+            # Need to go to previous month
+            utc_month -= 1
+            if utc_month < 1:
+                utc_month = 12
+                utc_year -= 1
+            # Days in month (simplified - juliandate will handle edge cases)
+            days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+            utc_day = days_in_month[utc_month - 1]
+    elif utc_hour >= 24:
+        # Time went to next day
+        utc_hour -= 24
+        utc_day += 1
+        # Let juliandate handle month/year rollover by using a simpler approach
+        # We'll use the JDN arithmetic instead
+        pass  # Handle via JDN offset below
+
+    # For simplicity with day rollover, use fractional day approach
+    # Calculate base JDN at midnight
+    jdn_base = jd.from_gregorian(year, month, day, 0, 0, 0)
+
+    # Add fractional day for the time (already in UTC)
+    hour_fraction = (hour - timezone_offset) / 24.0
+    minute_fraction = minute / (24.0 * 60.0)
+    second_fraction = second / (24.0 * 60.0 * 60.0)
+
+    jdn = jdn_base + hour_fraction + minute_fraction + second_fraction
+
     return jdn
 
 
@@ -73,6 +144,104 @@ def days_since_kali(jdn: float) -> float:
         Number of days since Kali Yuga epoch (can be negative for dates before epoch)
     """
     return jdn - KALI_EPOCH_JDN
+
+
+def datetime_to_ahargana(
+    dt: datetime,
+    timezone_name: Optional[str] = None,
+    location: Optional["Location"] = None,
+) -> float:
+    """
+    Convert a Python datetime object to Ahargana with timezone support.
+
+    This is a convenience function that handles timezone-aware and naive
+    datetime objects, converting them to Ahargana (days since Kali Yuga epoch).
+
+    Args:
+        dt: Python datetime object (naive or timezone-aware)
+        timezone_name: IANA timezone name (e.g., "Asia/Kolkata") for naive datetimes
+        location: Location object with timezone information (alternative to timezone_name)
+
+    Returns:
+        Ahargana (days since Kali Yuga epoch) as float with fractional day precision
+
+    Raises:
+        ValueError: If dt is naive and neither timezone_name nor location is provided
+
+    Examples:
+        >>> from datetime import datetime
+        >>> # Using timezone-aware datetime
+        >>> from surya_siddhanta.time.timezones import INDIAN_STANDARD_TIME
+        >>> dt = datetime(2024, 1, 15, 14, 30, 0, tzinfo=INDIAN_STANDARD_TIME)
+        >>> ahargana = datetime_to_ahargana(dt)
+
+        >>> # Using naive datetime with timezone name
+        >>> dt = datetime(2024, 1, 15, 14, 30, 0)
+        >>> ahargana = datetime_to_ahargana(dt, timezone_name="Asia/Kolkata")
+
+        >>> # Using location object
+        >>> from surya_siddhanta.geography.location import get_location_by_name
+        >>> mumbai = get_location_by_name("mumbai")
+        >>> ahargana = datetime_to_ahargana(dt, location=mumbai)
+
+    Note:
+        The returned Ahargana includes fractional days for time-of-day precision.
+        For example, ahargana = 1867100.5 represents noon on that day.
+    """
+    # Determine timezone offset
+    timezone_offset = 0.0
+
+    if dt.tzinfo is not None:
+        # Datetime is timezone-aware
+        utc_offset = dt.utcoffset()
+        if utc_offset is not None:
+            timezone_offset = utc_offset.total_seconds() / 3600.0
+    elif timezone_name is not None:
+        # Use provided timezone name
+        from .timezones import get_timezone_offset_hours
+
+        timezone_offset = get_timezone_offset_hours(dt, timezone_name)
+    elif location is not None:
+        if hasattr(location, "latitude") and hasattr(location, "longitude"):
+            timezone_str = tz_finder.timezone_at(
+                lat=location.latitude, lng=location.longitude
+            )
+            if timezone_str is None:
+                raise ValueError(
+                    f"Could not determine timezone for coordinates ({location.latitude}, {location.longitude})"
+                )
+            from .timezones import get_timezone_offset_hours
+
+            timezone_offset = get_timezone_offset_hours(dt, timezone_str)
+        elif (
+            hasattr(location, "timezone_offset")
+            and location.timezone_offset is not None
+        ):
+            timezone_offset = location.timezone_offset
+        else:
+            raise ValueError(
+                "Location does not have latitude/longitude coordinates or timezone information. "
+                "Please provide a location with lat/lon data or timezone_name."
+            )
+    else:
+        raise ValueError(
+            "Naive datetime requires either timezone_name or location parameter. "
+            "For UTC, use dt.replace(tzinfo=timezone.utc)"
+        )
+
+    # Convert to JDN
+    jdn = gregorian_to_jdn(
+        dt.year,
+        dt.month,
+        dt.day,
+        dt.hour,
+        dt.minute,
+        dt.second,
+        timezone_offset,
+    )
+
+    # Convert to Ahargana
+    return days_since_kali(jdn)
 
 
 # ============================================================================

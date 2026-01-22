@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=1.24.0",
     "skyfield>=1.49",
     "juliandate>=0.8.6",
+    "timezonefinder>=6.5.0",
 ]
 
 license = {text = "Public Domain"}

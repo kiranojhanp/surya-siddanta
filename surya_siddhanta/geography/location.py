@@ -14,32 +14,92 @@ and thus the civil day boundaries used in traditional calendars.
 Reference: "The Calendars of India" by Vinod K. Mishra, Section 5.4
 """
 
+import json
 from dataclasses import dataclass
-from typing import Optional
+from pathlib import Path
+from typing import Optional, List, Dict, Any
 
 
 @dataclass
 class Location:
     """
-    Represents a geographic location with coordinates.
+    Represents a geographic location with coordinates and timezone information.
 
     Attributes:
         name: Location name
         latitude: Latitude in degrees (positive = North, negative = South)
         longitude: Longitude in degrees (positive = East, negative = West)
-        timezone_offset: Optional UTC offset in hours (for display purposes)
+        timezone_offset: Optional UTC offset in hours (e.g., 5.5 for IST)
+        timezone_name: Optional IANA timezone name (e.g., "Asia/Kolkata")
+
+    Note:
+        timezone_offset is primarily for display and backward compatibility.
+        For accurate timezone handling with DST support, use timezone_name.
     """
 
     name: str
     latitude: float
     longitude: float
     timezone_offset: Optional[float] = None
+    timezone_name: Optional[str] = None
 
     def __str__(self) -> str:
         lat_dir = "N" if self.latitude >= 0 else "S"
         lon_dir = "E" if self.longitude >= 0 else "W"
-        tz_str = f", UTC{self.timezone_offset:+.1f}" if self.timezone_offset else ""
+        tz_str = ""
+        if self.timezone_name:
+            tz_str = f", {self.timezone_name}"
+        elif self.timezone_offset:
+            tz_str = f", UTC{self.timezone_offset:+.1f}"
         return f"{self.name} ({abs(self.latitude):.2f}°{lat_dir}, {abs(self.longitude):.2f}°{lon_dir}{tz_str})"
+
+
+# ============================================================================
+# Location Data Loading
+# ============================================================================
+
+
+def _load_location_data() -> Dict[str, Location]:
+    """Load location data from assets/locations.json"""
+    # Find the locations.json file
+    # It should be in assets/ relative to the package root
+    current_file = Path(__file__)
+    package_root = current_file.parent.parent  # Go up to surya_siddhanta/
+    json_path = package_root.parent / "assets" / "locations.json"
+
+    if not json_path.exists():
+        raise FileNotFoundError(
+            f"Location data file not found at {json_path}. "
+            f"Please ensure assets/locations.json exists."
+        )
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        location_data = json.load(f)
+
+    # Build location objects and index
+    locations_by_name = {}
+    for loc_data in location_data:
+        loc = Location(
+            name=loc_data["name"],
+            latitude=loc_data["latitude"],
+            longitude=loc_data["longitude"],
+            timezone_offset=loc_data.get("timezone_offset"),
+            timezone_name=loc_data.get("timezone_name"),
+        )
+        # Store by normalized name (lowercase, first word/phrase before parenthesis)
+        normalized_name = loc_data["name"].split("(")[0].strip().lower()
+        locations_by_name[normalized_name] = loc
+
+    return locations_by_name
+
+
+# ============================================================================
+# Location Registry
+# ============================================================================
+
+# Dictionary of all predefined locations for easy lookup
+# Loaded at module import time
+LOCATIONS: Dict[str, Location] = _load_location_data()
 
 
 # ============================================================================
@@ -49,105 +109,7 @@ class Location:
 # [Ch. XIII, v.16-17] Ujjain (Avanti) is the reference prime meridian
 # Modern coordinates: 23.18°N, 75.76°E
 # All Surya Siddhanta calculations are performed for this location
-UJJAIN = Location(
-    name="Ujjain (Avanti)",
-    latitude=23.18,
-    longitude=75.76,
-    timezone_offset=5.5,  # IST
-)
-
-
-# ============================================================================
-# Major Indian Cities (Historical & Modern)
-# ============================================================================
-
-# Historical astronomical centers
-VARANASI = Location(
-    name="Varanasi (Kashi)", latitude=25.32, longitude=82.97, timezone_offset=5.5
-)
-
-MATHURA = Location(name="Mathura", latitude=27.49, longitude=77.67, timezone_offset=5.5)
-
-KURUKSHETRA = Location(
-    name="Kurukshetra", latitude=29.97, longitude=76.88, timezone_offset=5.5
-)
-
-# Modern major cities
-DELHI = Location(name="Delhi", latitude=28.61, longitude=77.21, timezone_offset=5.5)
-
-MUMBAI = Location(name="Mumbai", latitude=19.08, longitude=72.88, timezone_offset=5.5)
-
-KOLKATA = Location(name="Kolkata", latitude=22.57, longitude=88.36, timezone_offset=5.5)
-
-CHENNAI = Location(name="Chennai", latitude=13.08, longitude=80.27, timezone_offset=5.5)
-
-BANGALORE = Location(
-    name="Bangalore", latitude=12.97, longitude=77.59, timezone_offset=5.5
-)
-
-HYDERABAD = Location(
-    name="Hyderabad", latitude=17.39, longitude=78.49, timezone_offset=5.5
-)
-
-AHMEDABAD = Location(
-    name="Ahmedabad", latitude=23.02, longitude=72.57, timezone_offset=5.5
-)
-
-PUNE = Location(name="Pune", latitude=18.52, longitude=73.86, timezone_offset=5.5)
-
-JAIPUR = Location(name="Jaipur", latitude=26.91, longitude=75.79, timezone_offset=5.5)
-
-SURAT = Location(name="Surat", latitude=21.17, longitude=72.83, timezone_offset=5.5)
-
-# South Indian temple cities
-KANCHIPURAM = Location(
-    name="Kanchipuram", latitude=12.83, longitude=79.70, timezone_offset=5.5
-)
-
-MADURAI = Location(name="Madurai", latitude=9.93, longitude=78.12, timezone_offset=5.5)
-
-TIRUPATI = Location(
-    name="Tirupati", latitude=13.63, longitude=79.42, timezone_offset=5.5
-)
-
-# Nepal
-KATHMANDU = Location(
-    name="Kathmandu",
-    latitude=27.70,
-    longitude=85.32,
-    timezone_offset=5.75,  # NPT (UTC+5:45)
-)
-
-# Sri Lanka
-COLOMBO = Location(name="Colombo", latitude=6.93, longitude=79.85, timezone_offset=5.5)
-
-
-# ============================================================================
-# Location Registry
-# ============================================================================
-
-# Dictionary of all predefined locations for easy lookup
-LOCATIONS = {
-    "ujjain": UJJAIN,
-    "varanasi": VARANASI,
-    "mathura": MATHURA,
-    "kurukshetra": KURUKSHETRA,
-    "delhi": DELHI,
-    "mumbai": MUMBAI,
-    "kolkata": KOLKATA,
-    "chennai": CHENNAI,
-    "bangalore": BANGALORE,
-    "hyderabad": HYDERABAD,
-    "ahmedabad": AHMEDABAD,
-    "pune": PUNE,
-    "jaipur": JAIPUR,
-    "surat": SURAT,
-    "kanchipuram": KANCHIPURAM,
-    "madurai": MADURAI,
-    "tirupati": TIRUPATI,
-    "kathmandu": KATHMANDU,
-    "colombo": COLOMBO,
-}
+UJJAIN: Location = LOCATIONS["ujjain"]
 
 
 def get_location_by_name(name: str) -> Location:
@@ -166,7 +128,7 @@ def get_location_by_name(name: str) -> Location:
     Example:
         >>> loc = get_location_by_name("mumbai")
         >>> print(loc)
-        Mumbai (19.08°N, 72.88°E, UTC+5.5)
+        Mumbai (19.08°N, 72.88°E, Asia/Kolkata)
     """
     name_lower = name.lower().strip()
 
@@ -185,6 +147,16 @@ def list_available_locations() -> list[str]:
         Sorted list of location names
     """
     return sorted(LOCATIONS.keys())
+
+
+def get_all_locations() -> List[Location]:
+    """
+    Get all available locations.
+
+    Returns:
+        List of all Location objects
+    """
+    return list(LOCATIONS.values())
 
 
 # ============================================================================

@@ -72,15 +72,17 @@ def get_local_sidereal_time(ahargana: float, longitude: float) -> float:
     where GST (Greenwich Sidereal Time) depends on the date.
 
     Args:
-        ahargana: Days since Kali Yuga epoch
+        ahargana: Days since Kali Yuga epoch (supports fractional days for time precision)
         longitude: Geographic longitude in degrees (positive East)
 
     Returns:
         Local Sidereal Time in hours (0-24)
 
     Note:
-        This is a simplified calculation. For high precision, additional
-        corrections for nutation and equation of equinoxes should be applied.
+        This now uses the fractional part of ahargana to determine the actual
+        time of day, providing accurate LST for any moment (not just noon).
+        For high precision, additional corrections for nutation and equation
+        of equinoxes should be applied.
     """
     # Calculate Greenwich Sidereal Time at 0h UT
     # Using simplified formula: GST = 18.697374558 + 24.06570982441908 * D
@@ -93,15 +95,25 @@ def get_local_sidereal_time(ahargana: float, longitude: float) -> float:
     jd = ahargana + KALI_EPOCH_JDN
     days_since_j2000 = jd - J2000_JD
 
-    # GST at 0h UT (in hours)
-    gst_0h = 18.697374558 + 24.06570982441908 * days_since_j2000
+    # Separate integer and fractional parts
+    # The integer part gives us the day, fractional part gives us time of day
+    day_number = floor(days_since_j2000)
+    time_fraction = days_since_j2000 - day_number
+
+    # GST at 0h UT for the integer day (in hours)
+    gst_0h = 18.697374558 + 24.06570982441908 * day_number
 
     # Normalize to 0-24 hours
     gst_0h = gst_0h % 24.0
 
-    # Add time of day (assume noon for ahargana, add 12 hours)
-    # In a full implementation, this would use the actual time of day
-    gst_current = (gst_0h + 12.0) % 24.0
+    # Add the time of day from fractional part
+    # Sidereal day is slightly shorter than solar day: 23h 56m 4s = 23.934470 hours
+    # So 1 solar hour = 1.00273790935 sidereal hours
+    SIDEREAL_RATE = 24.06570982441908 / 24.0  # ~1.00273790935
+    time_of_day_hours = time_fraction * 24.0  # Convert fraction to solar hours
+    sidereal_time_hours = time_of_day_hours * SIDEREAL_RATE  # Convert to sidereal hours
+
+    gst_current = (gst_0h + sidereal_time_hours) % 24.0
 
     # Convert longitude to hours (15° = 1 hour)
     longitude_hours = longitude / 15.0

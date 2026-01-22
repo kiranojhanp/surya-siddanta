@@ -2,12 +2,12 @@
 Surya-Siddhanta Library
 =======================
 
-A faithful implementation of Surya-Siddhanta in Python.
+A faithful implementation of Surya-Siddhanta in Python with modern timezone support.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
-from .time import days_since_kali, gregorian_to_jdn
+from .time import days_since_kali, gregorian_to_jdn, datetime_to_ahargana
 from .celestial import (
     true_longitude_sun,
     mean_anomaly_sun,
@@ -67,6 +67,7 @@ from .celestial import (
 __all__ = [
     "days_since_kali",
     "gregorian_to_jdn",
+    "datetime_to_ahargana",
     "true_longitude_sun",
     "mean_anomaly_sun",
     "true_longitude_moon",
