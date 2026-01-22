@@ -7,6 +7,8 @@ Implements time cycles, Ahargana (count of days), and epoch computations.
 
 from dataclasses import dataclass
 from math import floor
+from typing import Tuple
+import juliandate as jd
 
 # ============================================================================
 # Epoch Definition
@@ -24,8 +26,7 @@ def gregorian_to_jdn(year: int, month: int, day: int) -> float:
     """
     Convert Gregorian/Julian date to Julian Day Number (JDN).
 
-    Uses standard astronomical algorithm (Meeus/Duffett-Smith).
-    Automatically handles Julian calendar for dates before Oct 15, 1582.
+    Uses the juliandate library for accurate conversion.
 
     Args:
         year: Year (negative for BCE)
@@ -35,34 +36,26 @@ def gregorian_to_jdn(year: int, month: int, day: int) -> float:
     Returns:
         Julian Day Number (JDN) at noon UT
     """
-    if month <= 2:
-        year -= 1
-        month += 12
-
-    # Determine calendar system: Julian vs Gregorian
-    # Gregorian reform occurred on October 15, 1582
-    # Use Julian calendar for all dates before this
-    is_gregorian = True
-    if year < 1582:
-        is_gregorian = False
-    elif year == 1582:
-        if month < 10:
-            is_gregorian = False
-        elif month == 10 and day < 15:
-            is_gregorian = False
-
-    # Apply Gregorian correction for leap year calculation
-    if is_gregorian:
-        A = floor(year / 100)
-        B = 2 - A + floor(A / 4)  # Corrects for century leap years
-    else:
-        B = 0
-
-    # Calculate Julian Day Number
-    jdn = (
-        floor(365.25 * (year + 4716)) + floor(30.6001 * (month + 1)) + day + B - 1524.5
-    )
+    # juliandate uses astronomical year numbering (year 0 = 1 BCE)
+    jdn = jd.from_gregorian(year, month, day, 0, 0, 0)
     return jdn
+
+
+def jdn_to_gregorian(jdn_value: float) -> Tuple[int, int, int]:
+    """
+    Convert Julian Day Number (JDN) to a Gregorian date.
+
+    Uses the juliandate library for accurate conversion.
+
+    Args:
+        jdn_value: The Julian Day Number.
+
+    Returns:
+        Tuple[int, int, int]: A tuple containing the year, month, and day.
+    """
+    # juliandate returns a tuple: (year, month, day, hour, minute, second)
+    date_tuple = jd.to_gregorian(jdn_value)
+    return int(date_tuple[0]), int(date_tuple[1]), int(date_tuple[2])
 
 
 def days_since_kali(jdn: float) -> float:

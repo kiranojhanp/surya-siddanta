@@ -395,6 +395,15 @@ wheels = [
 ]
 
 [[package]]
+name = "juliandate"
+version = "1.0.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/38/f023a2914ea89276da29b3ca5dba878f287491709248dff794a1a7c0d008/juliandate-1.0.5.tar.gz", hash = "sha256:1272e8e7099110eba87a1d65badf01d984befb1271040896df51e99c523f502a", size = 18542, upload-time = "2024-12-12T02:42:54.184Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/7d/eddba9471294305c5d918b4742747d87d0f88e23a87f192b9ad2fe9397e9/juliandate-1.0.5-py3-none-any.whl", hash = "sha256:ac3f542916ce75ae92c4ac0b0dd6a491ab013c2a792865bfa550ae8660a18a27", size = 18469, upload-time = "2024-12-12T02:42:52.01Z" },
+]
+
+[[package]]
 name = "numpy"
 version = "1.24.4"
 source = { registry = "https://pypi.org/simple" }
@@ -850,6 +859,14 @@ wheels = [
 name = "surya-siddhanta"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "juliandate" },
+    { name = "numpy", version = "1.24.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.9'" },
+    { name = "numpy", version = "2.0.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.9.*'" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.10.*'" },
+    { name = "numpy", version = "2.4.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "skyfield" },
+]
 
 [package.optional-dependencies]
 test = [
@@ -867,9 +884,12 @@ test = [
 
 [package.metadata]
 requires-dist = [
+    { name = "juliandate", specifier = ">=0.8.6" },
+    { name = "numpy", specifier = ">=1.24.0" },
     { name = "numpy", marker = "extra == 'test'", specifier = ">=1.24.0" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0.0" },
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=5.0.0" },
+    { name = "skyfield", specifier = ">=1.49" },
     { name = "skyfield", marker = "extra == 'test'", specifier = ">=1.49" },
 ]
 provides-extras = ["test"]

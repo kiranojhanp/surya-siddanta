@@ -15,7 +15,9 @@ Reference: "The Calendars of India" by Vinod K. Mishra, Chapter 6
 """
 
 from typing import Tuple
+
 from .conversions import KALI_EPOCH_JDN, gregorian_to_jdn, days_since_kali
+
 
 # ============================================================================
 # Era Epoch Definitions
@@ -48,8 +50,6 @@ def kali_year_from_ahargana(ahargana: float) -> int:
     [Ch. I, v.57] The Kali Yuga year increments at the beginning of Chaitra
     (around March-April when Sun enters Aries at 0° longitude).
 
-    For simplicity, this function uses a mean tropical year length of 365.2422 days.
-
     Args:
         ahargana: Days since Kali Yuga epoch (Feb 18, 3102 BCE)
 
@@ -61,15 +61,20 @@ def kali_year_from_ahargana(ahargana: float) -> int:
         >>> kali_year_from_ahargana(ahargana)
         1
     """
-    # Mean tropical year from Surya Siddhanta
-    tropical_year_days = 365.2422
+    from .conversions import jdn_to_gregorian, KALI_EPOCH_JDN
 
-    # Calculate elapsed years (starting from year 1)
-    # Add a small offset (~75 days) because epoch is Feb 18,
-    # but year starts at vernal equinox (around March 21)
-    year = int(ahargana / tropical_year_days) + 1
+    jd = KALI_EPOCH_JDN + ahargana
+    g_year, g_month, g_day = jdn_to_gregorian(jd)
 
-    return year
+    kali_year = g_year + 3101
+
+    # The Hindu new year (Chaitra month) starts around March 21-22.
+    # If the Gregorian date is before the Hindu new year, we're in the previous Hindu year.
+    if g_month < 3 or (g_month == 3 and g_day < 21):
+        return kali_year
+    else:
+        # After the new year, a new Kali year has begun.
+        return kali_year + 1
 
 
 def kali_to_vikram_samvat(kali_year: int) -> int:

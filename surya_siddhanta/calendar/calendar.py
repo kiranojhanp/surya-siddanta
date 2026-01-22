@@ -366,14 +366,13 @@ def get_season(ahargana: float) -> str:
     """
     Get the Season (Ritu).
 
-    [Ch. I] The year is divided into six seasons of two solar months each:
-
-    1. Sisira (Cool/Pre-spring): Aquarius-Pisces (Jan-Mar)
-    2. Vasanta (Spring): Aries-Taurus (Mar-May)
-    3. Grishma (Summer): Gemini-Cancer (May-Jul)
-    4. Varsha (Rains/Monsoon): Leo-Virgo (Jul-Sep)
-    5. Sarad (Autumn): Libra-Scorpio (Sep-Nov)
-    6. Hemanta (Winter): Sagittarius-Capricorn (Nov-Jan)
+    The year is divided into six seasons of two solar months each:
+    1. Vasanta (Spring): Chaitra-Vaishakha (Solar months 1-2)
+    2. Grishma (Summer): Jyeshtha-Ashadha (Solar months 3-4)
+    3. Varsha (Rains): Shravana-Bhadrapada (Solar months 5-6)
+    4. Sarad (Autumn): Ashvina-Kartika (Solar months 7-8)
+    5. Hemanta (Winter): Margashirsha-Pausha (Solar months 9-10)
+    6. Sisira (Winter/Cool): Magha-Phalguna (Solar months 11-12)
 
     Args:
         ahargana: Days since Kali Yuga epoch
@@ -381,18 +380,18 @@ def get_season(ahargana: float) -> str:
     Returns:
         Season name
     """
-    sun_long = true_longitude_sun(ahargana)
+    solar_month = get_solar_month_sign(ahargana)
 
-    # [Ch. I] Each season spans 60° (2 solar months)
-    season_idx = int(sun_long / 60.0) % 6
+    # Each season spans two solar months.
+    season_idx = (solar_month - 1) // 2
 
     seasons = [
-        "Sisira (Winter/Cool)",
-        "Vasanta (Spring)",
-        "Grishma (Summer)",
-        "Varsha (Rains)",
-        "Sarad (Autumn)",
-        "Hemanta (Winter)",
+        "Vasanta (Spring)",  # Months 1-2
+        "Grishma (Summer)",  # Months 3-4
+        "Varsha (Rains)",  # Months 5-6
+        "Sarad (Autumn)",  # Months 7-8
+        "Hemanta (Winter)",  # Months 9-10
+        "Sisira (Winter/Cool)",  # Months 11-12
     ]
 
     return seasons[season_idx]
