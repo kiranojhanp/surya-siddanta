@@ -8,7 +8,7 @@ Calculates mean longitudes of celestial bodies based on Ahargana (day count).
 
 from enum import Enum, auto
 from dataclasses import dataclass
-from .constants import (
+from ..core.constants import (
     REV_SUN,
     REV_MOON,
     REV_MARS,
@@ -20,7 +20,7 @@ from .constants import (
     REV_MOON_NODE,
     DAYS_PER_MAHAYUGA,
 )
-from .time import days_since_kali
+from ..time.conversions import days_since_kali
 
 
 class Body(Enum):

@@ -1,7 +1,7 @@
 import unittest
-from surya_siddhanta.time import days_since_kali, gregorian_to_jdn
-from surya_siddhanta.mean_motions import mean_longitude, Body
-from surya_siddhanta.sine_table import get_jya, inverse_jya, RADIUS
+from surya_siddhanta.time.conversions import days_since_kali, gregorian_to_jdn
+from surya_siddhanta.celestial.mean_motions import mean_longitude, Body
+from surya_siddhanta.core.sine_table import get_jya, inverse_jya, RADIUS
 
 
 class TestTime(unittest.TestCase):

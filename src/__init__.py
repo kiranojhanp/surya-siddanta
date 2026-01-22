@@ -2,16 +2,22 @@
 Surya-Siddhanta Library
 =======================
 
-A faithful implementation of the Surya-Siddhanta in Python.
+A faithful implementation of Surya-Siddhanta in Python.
 """
 
 __version__ = "0.1.0"
 
 from .time import days_since_kali, gregorian_to_jdn
-from .sun import true_longitude_sun, mean_anomaly_sun
-from .moon import true_longitude_moon, mean_anomaly_moon
-from .planets import true_longitude_planet, is_retrograde
-from .mean_motions import mean_longitude, Body
+from .celestial import (
+    true_longitude_sun,
+    mean_anomaly_sun,
+    true_longitude_moon,
+    mean_anomaly_moon,
+    true_longitude_planet,
+    is_retrograde,
+    mean_longitude,
+    Body,
+)
 from .calendar import (
     get_tithi,
     get_nakshatra,
@@ -38,7 +44,7 @@ from .eclipses import (
     get_eclipse_path_width,
     get_eclipse_magnitude,
 )
-from .geodesy import (
+from .geometry import (
     get_declination,
     get_day_length,
     get_ascensional_difference,
@@ -46,13 +52,13 @@ from .geodesy import (
     get_lagna_rising_time,
     get_gnomon_shadow_from_latitude,
 )
-from .angles import (
+from .core import (
     deg_to_decimal,
     decimal_to_dms,
     sign_longitude_to_deg,
     deg_to_sign_longitude,
 )
-from .anomalies import (
+from .celestial import (
     get_manda_kendra,
     get_sighra_kendra,
     get_node_kendra,

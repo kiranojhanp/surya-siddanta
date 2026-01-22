@@ -9,7 +9,7 @@ Implements the true longitude of the five star-planets (Mars, Mercury, Jupiter, 
 import math
 from typing import Tuple
 from .mean_motions import mean_longitude, Body, REVOLUTIONS
-from .constants import (
+from ..core.constants import (
     APOGEE_MARS,
     APOGEE_MERCURY,
     APOGEE_JUPITER,
@@ -21,7 +21,7 @@ from .constants import (
     NODE_VENUS,
     NODE_SATURN,
 )
-from .sine_table import get_jya, get_kojya, inverse_jya, RADIUS
+from ..core.sine_table import get_jya, get_kojya, inverse_jya, RADIUS
 
 # ============================================================================
 # Epicycle Circumferences (Manda - Slow)

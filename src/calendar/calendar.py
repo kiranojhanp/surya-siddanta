@@ -7,9 +7,9 @@ Implements Panchanga elements: Tithi, Nakshatra, Yoga, Karana.
 """
 
 from typing import Tuple
-from .sun import true_longitude_sun
-from .moon import true_longitude_moon
-from .utils import normalize_angle
+from ..celestial.sun import true_longitude_sun
+from ..celestial.moon import true_longitude_moon
+from ..core.utils import normalize_angle
 
 
 def get_tithi(ahargana: float) -> float:

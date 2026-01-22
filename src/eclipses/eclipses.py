@@ -9,12 +9,12 @@ Implements Solar and Lunar Eclipse calculations.
 
 import math
 from typing import Tuple
-from .sine_table import get_jya, inverse_jya, RADIUS
-from .mean_motions import mean_longitude, Body, get_mean_daily_motion
-from .sun import true_longitude_sun
-from .moon import true_longitude_moon, mean_anomaly_moon
-from .geodesy import get_declination
-from .constants import SINE_MAX_DECLINATION
+from ..core.sine_table import get_jya, inverse_jya, RADIUS
+from ..celestial.mean_motions import mean_longitude, Body, get_mean_daily_motion
+from ..celestial.sun import true_longitude_sun
+from ..celestial.moon import true_longitude_moon, mean_anomaly_moon
+from ..geometry.geodesy import get_declination
+from ..core.constants import SINE_MAX_DECLINATION
 
 # ============================================================================
 # Celestial Body Diameters
@@ -291,7 +291,7 @@ def get_orient_sine(
     Chapter V, Verse 3:
     Udaya = (sin(lagna) * sin(max_declination)) / sin(co-latitude)
     """
-    from .sine_table import get_jya
+    from ..core.sine_table import get_jya
 
     sin_lagna = get_jya(lagna_deg)
     return (sin_lagna * max_declination_sin) / sin_co_latitude
@@ -306,7 +306,7 @@ def get_lagna(ahargana: float, latitude_deg: float, longitude_deg: float) -> flo
     For full Surya-Siddhanta method, see Chapter III (udayasavas).
     """
     # Get sun's true longitude
-    from .sun import true_longitude_sun
+    from ..celestial.sun import true_longitude_sun
 
     sun_long = true_longitude_sun(ahargana)
 
@@ -328,7 +328,7 @@ def get_meridian_sine(madhyalagna_deg: float, lagna_deg: float) -> float:
 
     Simplified: This involves finding the ecliptic point at meridian.
     """
-    from .sine_table import get_jya
+    from ..core.sine_table import get_jya
 
     # Find difference between meridian ecliptic point and lagna
     # This requires calculating declination and latitude
@@ -368,7 +368,7 @@ def get_lambana_parallax_longitude(
 
     Simplified: Lambana = sin(distance) / divisor
     """
-    from .sine_table import get_jya
+    from ..core.sine_table import get_jya
 
     # Distance between madhyalagna and sun (approximately)
     dist = abs(madhyalagna_deg - lagna_deg) % 360.0
@@ -386,7 +386,7 @@ def get_solar_eclipse_parallax(
     Chapter V, Verses 1-17.
     """
     # Get sun's true longitude
-    from .sun import true_longitude_sun
+    from ..celestial.sun import true_longitude_sun
 
     sun_long = true_longitude_sun(ahargana)
 
@@ -437,8 +437,8 @@ def get_apparent_conjunction_solar(ahargana: float, latitude_deg: float) -> floa
 
     Uses Newton-Raphson iteration to find when apparent sun and moon align.
     """
-    from .sun import true_longitude_sun
-    from .moon import true_longitude_moon
+    from ..celestial.sun import true_longitude_sun
+    from ..celestial.moon import true_longitude_moon
 
     # Initial guess: current ahargana
     guess = ahargana
@@ -503,8 +503,8 @@ def is_solar_eclipse_visible(ahargana: float, latitude_deg: float) -> bool:
     # Get moon's latitude at eclipse time
     apparent_conj = get_apparent_conjunction_solar(ahargana, latitude_deg)
 
-    from .moon import true_longitude_moon
-    from .geodesy import get_declination
+    from ..celestial.moon import true_longitude_moon
+    from ..geometry.geodesy import get_declination
 
     # Moon's latitude (approximate from node difference)
     # This requires calculating moon's latitude using node kendra
@@ -513,7 +513,7 @@ def is_solar_eclipse_visible(ahargana: float, latitude_deg: float) -> bool:
 
     # Eclipse is visible if moon's latitude is within Earth's shadow
     # Simplified: visible if |moon latitude| < shadow diameter/2
-    from .mean_motions import mean_longitude
+    from ..celestial.mean_motions import mean_longitude
 
     moon_motion = get_true_daily_motion(Body.MOON, apparent_conj)
 

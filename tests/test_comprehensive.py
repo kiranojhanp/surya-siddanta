@@ -37,7 +37,7 @@ from surya_siddhanta import (
     gregorian_to_jdn,
 )
 
-from surya_siddhanta.sine_table import get_jya, get_kojya, inverse_jya
+from surya_siddhanta.core.sine_table import get_jya, get_kojya, inverse_jya
 
 # Load skyfield ephemeris
 EPHEMERIS_FILE = os.path.join(os.path.dirname(__file__), "../assets/de440.bsp")

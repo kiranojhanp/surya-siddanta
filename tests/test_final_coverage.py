@@ -8,7 +8,7 @@ from surya_siddhanta import (
     deg_to_decimal,
     decimal_to_dms,
 )
-from surya_siddhanta.angles import (
+from surya_siddhanta.core.angles import (
     dms_to_arcmin,
     arcmin_to_dms,
     get_quadrant,
@@ -16,7 +16,7 @@ from surya_siddhanta.angles import (
     complement_angle,
     versine,
 )
-from surya_siddhanta.utils import (
+from surya_siddhanta.core.utils import (
     normalize_angle,
     dms_to_deg,
     deg_to_dms as utils_deg_to_dms,

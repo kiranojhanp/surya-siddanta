@@ -19,20 +19,20 @@ from surya_siddhanta import (
     is_retrograde,
     Body,
 )
-from surya_siddhanta.eclipses import (
+from surya_siddhanta.eclipses.eclipses import (
     get_orient_sine,
     get_meridian_sine,
     get_ecliptic_zenith_distance_sine,
     get_ecliptic_altitude_sine,
     get_lambana_parallax_longitude,
 )
-from surya_siddhanta.geodesy import (
+from surya_siddhanta.geometry.geodesy import (
     get_declination,
     get_day_length,
     get_ascensional_difference,
 )
-from surya_siddhanta.calendar import get_solar_month_sign
-from surya_siddhanta.planets import mean_longitude
+from surya_siddhanta.calendar.calendar import get_solar_month_sign
+from surya_siddhanta.celestial.planets import mean_longitude
 from datetime import datetime, timezone
 
 

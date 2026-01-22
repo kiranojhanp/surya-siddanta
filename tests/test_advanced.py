@@ -1,17 +1,17 @@
 import unittest
 import math
-from surya_siddhanta.time import days_since_kali
-from surya_siddhanta.sun import true_longitude_sun, mean_anomaly_sun
-from surya_siddhanta.moon import true_longitude_moon
-from surya_siddhanta.planets import true_longitude_planet, Body
-from surya_siddhanta.eclipses import (
+from surya_siddhanta.time.conversions import days_since_kali
+from surya_siddhanta.celestial.sun import true_longitude_sun, mean_anomaly_sun
+from surya_siddhanta.celestial.moon import true_longitude_moon
+from surya_siddhanta.celestial.planets import true_longitude_planet, Body
+from surya_siddhanta.eclipses.eclipses import (
     get_earth_shadow_diameter,
     get_apparent_diameter_sun,
     get_apparent_diameter_moon,
 )
-from surya_siddhanta.geodesy import get_declination, get_day_length
-from surya_siddhanta.calendar import get_tithi
-from surya_siddhanta.utils import normalize_angle
+from surya_siddhanta.geometry.geodesy import get_declination, get_day_length
+from surya_siddhanta.calendar.calendar import get_tithi
+from surya_siddhanta.core.utils import normalize_angle
 
 
 class TestAdvanced(unittest.TestCase):
@@ -43,7 +43,7 @@ class TestAdvanced(unittest.TestCase):
         l_true = true_longitude_sun(t)
         # We need mean longitude to compare.
         # Import internally or duplicate logic
-        from surya_siddhanta.mean_motions import mean_longitude, Body
+        from surya_siddhanta.celestial.mean_motions import mean_longitude, Body
 
         l_mean = mean_longitude(Body.SUN, t)
 
@@ -62,12 +62,12 @@ class TestAdvanced(unittest.TestCase):
         for i in range(30):
             t = float(i)
             # We access anomaly directly via helper
-            from surya_siddhanta.moon import mean_anomaly_moon
+            from surya_siddhanta.celestial.moon import mean_anomaly_moon
 
             anom = mean_anomaly_moon(t)
             if abs(anom - 90.0) < 5.0:
                 l_true = true_longitude_moon(t)
-                from surya_siddhanta.mean_motions import mean_longitude, Body
+                from surya_siddhanta.celestial.mean_motions import mean_longitude, Body
 
                 l_mean = mean_longitude(Body.MOON, t)
                 eqn = normalize_angle(l_mean - l_true)

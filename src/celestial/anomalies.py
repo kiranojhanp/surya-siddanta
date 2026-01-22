@@ -7,7 +7,7 @@ Implements Manda and Sighra anomaly (Kendra) calculations.
 """
 
 from .mean_motions import mean_longitude, Body
-from .constants import (
+from ..core.constants import (
     APOGEE_SUN,
     APOGEE_MARS,
     APOGEE_MERCURY,
@@ -132,7 +132,7 @@ def get_node_kendra(body: Body, ahargana: float) -> float:
         Anomaly in degrees [0, 360)
     """
     from .planets import true_longitude_planet
-    from .constants import (
+    from ..core.constants import (
         NODE_MARS,
         NODE_MERCURY,
         NODE_JUPITER,

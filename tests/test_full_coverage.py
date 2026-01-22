@@ -1,7 +1,7 @@
 import pytest
 import math
-from surya_siddhanta.calendar import get_karana, get_paksha, is_adhimasa
-from surya_siddhanta.eclipses import (
+from surya_siddhanta.calendar.calendar import get_karana, get_paksha, is_adhimasa
+from surya_siddhanta.eclipses.eclipses import (
     get_true_daily_motion,
     get_apparent_diameter_moon_scaled,
     get_eclipse_duration,
@@ -10,10 +10,10 @@ from surya_siddhanta.eclipses import (
     get_eclipse_path_width,
     get_eclipse_magnitude,
 )
-from surya_siddhanta.geodesy import get_ascensional_difference
-from surya_siddhanta.mean_motions import get_mean_daily_motion, Body
-from surya_siddhanta.planets import true_longitude_planet, is_retrograde
-from surya_siddhanta.time import gregorian_to_jdn
+from surya_siddhanta.geometry.geodesy import get_ascensional_difference
+from surya_siddhanta.celestial.mean_motions import get_mean_daily_motion, Body
+from surya_siddhanta.celestial.planets import true_longitude_planet, is_retrograde
+from surya_siddhanta.time.conversions import gregorian_to_jdn
 
 
 class TestCalendarEdgeCases:

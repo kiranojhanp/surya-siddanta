@@ -8,7 +8,7 @@ but with a larger epicycle circumference due to the Moon's elliptical orbit.
 """
 
 from .mean_motions import mean_longitude, Body
-from .sine_table import get_jya, inverse_jya, RADIUS
+from ..core.sine_table import get_jya, inverse_jya, RADIUS
 
 # ============================================================================
 # Moon Epicycle Parameters

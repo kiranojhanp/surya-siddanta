@@ -8,8 +8,8 @@ mean longitude to true longitude.
 """
 
 from .mean_motions import mean_longitude, Body
-from .constants import APOGEE_SUN
-from .sine_table import get_jya, get_kojya, inverse_jya, RADIUS
+from ..core.constants import APOGEE_SUN
+from ..core.sine_table import get_jya, get_kojya, inverse_jya, RADIUS
 
 # ============================================================================
 # Sun Epicycle Parameters

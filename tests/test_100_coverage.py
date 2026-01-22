@@ -23,7 +23,7 @@ from surya_siddhanta import (
     true_longitude_moon,
     days_since_kali,
 )
-from surya_siddhanta.planets import Body
+from surya_siddhanta.celestial.planets import Body
 from datetime import datetime, timezone
 
 

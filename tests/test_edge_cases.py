@@ -18,7 +18,7 @@ from surya_siddhanta import (
     # Planets
     is_retrograde,
 )
-from surya_siddhanta.planets import Body
+from surya_siddhanta.celestial.planets import Body
 from datetime import datetime, timezone
 
 

@@ -8,7 +8,7 @@ ascensional difference (Cara), day length, gnomon rules, and shadow calculations
 """
 
 import math
-from .sine_table import get_jya, get_kojya, inverse_jya, RADIUS
+from ..core.sine_table import get_jya, get_kojya, inverse_jya, RADIUS
 
 # ============================================================================
 # Obliquity Constants
@@ -234,7 +234,7 @@ def get_lagna(ahargana: float, latitude_deg: float) -> float:
     This requires iterating through signs and calculating when they rise.
     For simplified implementation, finds sign containing Sun's longitude and applies Cara.
     """
-    from .sun import true_longitude_sun
+    from ..celestial.sun import true_longitude_sun
 
     sun_long = true_longitude_sun(ahargana)
 
