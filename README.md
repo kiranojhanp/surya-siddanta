@@ -13,7 +13,7 @@
 [Features](#features) •
 [Installation](#installation) •
 [Usage](#usage) •
-[Documentation](#verse-reference-verification) •
+[Accuracy](#ancient-vs-modern-accuracy) •
 [Contributing](#contributing)
 
 </div>
@@ -60,6 +60,57 @@ A similar process was followed for "The Calendars of India", which was already O
    ```bash
    pdftotext The-Calendars-of-India.pdf The-Calendars-of-India.txt
    ```
+
+## Ancient vs Modern Accuracy
+
+One of the most remarkable aspects of Surya Siddhanta is its astronomical precision. The following chart compares key astronomical constants from this ancient text (circa 400-500 CE) with modern measurements:
+
+```mermaid
+%%{init: {'theme':'dark', 'themeVariables': {'fontSize':'14px'}}}%%
+graph TD
+    subgraph "🌙 LUNAR PERIODS - Exceptional Accuracy"
+        L1["<b>Synodic Month</b><br/>(New Moon to New Moon)<br/><br/>Ancient: 29.530589 days<br/>Modern: 29.530588 days<br/><b>Difference: 0.086 seconds</b><br/>✅ 99.999997% accurate"]
+        L2["<b>Sidereal Month</b><br/>(Orbital Period)<br/><br/>Ancient: 27.321661 days<br/>Modern: 27.321661 days<br/><b>Difference: EXACT MATCH</b><br/>✅ 100% accurate"]
+        L3["<b>Anomalistic Month</b><br/>(Perigee to Perigee)<br/><br/>Ancient: 27.554551 days<br/>Modern: 27.554550 days<br/><b>Difference: 0.086 seconds</b><br/>✅ 99.999996% accurate"]
+        L4["<b>Draconic Month</b><br/>(Node to Node)<br/><br/>Ancient: 27.212220 days<br/>Modern: 27.212221 days<br/><b>Difference: 0.086 seconds</b><br/>✅ 99.999996% accurate"]
+    end
+    
+    subgraph "☀️ SOLAR PERIODS - High Accuracy"
+        S1["<b>Sidereal Year</b><br/>(Earth's Orbit)<br/><br/>Ancient: 365.258756 days<br/>Modern: 365.256363 days<br/><b>Difference: 3.4 minutes</b><br/>✅ 99.999% accurate"]
+        S2["<b>Tropical Year</b><br/>(Equinox to Equinox)<br/><br/>Ancient: 365.258756 days<br/>Modern: 365.242199 days<br/><b>Difference: 24 minutes</b><br/>⚠️ 99.995% accurate<br/><i>Uses sidereal reference</i>"]
+    end
+    
+    subgraph "🪐 PLANETARY PERIODS - Good Accuracy"
+        P1["<b>Mars</b><br/><br/>Ancient: 687.00 days<br/>Modern: 686.98 days<br/><b>Difference: 29 minutes</b><br/>✅ 99.997% accurate"]
+        P2["<b>Jupiter</b><br/><br/>Ancient: 4332.32 days<br/>Modern: 4332.59 days<br/><b>Difference: 6.5 hours</b><br/>✅ 99.994% accurate"]
+        P3["<b>Saturn</b><br/><br/>Ancient: 10766.28 days<br/>Modern: 10759.22 days<br/><b>Difference: 7 days</b><br/>⚠️ 99.934% accurate"]
+        P4["<b>Mercury & Venus</b><br/><br/>Synodic Periods<br/><b>EXACT MATCH</b><br/>✅ 100% accurate<br/><i>Inferior planets model</i>"]
+    end
+    
+    subgraph "🌑 ECLIPSE CYCLES - Perfect Accuracy"
+        E1["<b>Saros Cycle</b><br/>(Eclipse Repetition)<br/><br/>Ancient: 6585.32 days<br/>Modern: 6585.32 days<br/><b>Difference: EXACT MATCH</b><br/>✅ 100% accurate<br/><i>Enables eclipse prediction</i>"]
+    end
+    
+    style L1 fill:#1a4d2e,stroke:#4caf50,stroke-width:2px,color:#fff
+    style L2 fill:#1a4d2e,stroke:#4caf50,stroke-width:3px,color:#fff
+    style L3 fill:#1a4d2e,stroke:#4caf50,stroke-width:2px,color:#fff
+    style L4 fill:#1a4d2e,stroke:#4caf50,stroke-width:2px,color:#fff
+    style S1 fill:#1a3a5d,stroke:#2196f3,stroke-width:2px,color:#fff
+    style S2 fill:#1a3a5d,stroke:#ff9800,stroke-width:2px,color:#fff
+    style P1 fill:#3d1f4d,stroke:#9c27b0,stroke-width:2px,color:#fff
+    style P2 fill:#3d1f4d,stroke:#9c27b0,stroke-width:2px,color:#fff
+    style P3 fill:#3d1f4d,stroke:#ff9800,stroke-width:2px,color:#fff
+    style P4 fill:#3d1f4d,stroke:#9c27b0,stroke-width:3px,color:#fff
+    style E1 fill:#4d1f1f,stroke:#4caf50,stroke-width:3px,color:#fff
+```
+
+### Key Insights
+
+- **Sub-second precision** in lunar periods - achieved without telescopes or modern instruments
+- **Perfect accuracy** for synodic relationships critical to eclipse prediction
+- **Sidereal reference frame** causes tropical year drift (~1 day/72 years) but maintains stellar accuracy
+- **Planetary measurements** within 99.9%+ accuracy despite complex retrograde motions
+- Based on centuries of naked-eye observations and mathematical refinement
 
 ## Features
 
@@ -424,57 +475,42 @@ python examples/complete_panchanga.py
 
 ## Testing
 
-### Comprehensive Test Suite
-
-The project includes a rigorous test suite that compares Surya Siddhanta calculations against modern astronomical ephemeris data using the **skyfield** library.
+The project includes a comprehensive test suite comparing Surya Siddhanta calculations against modern astronomical data (via **skyfield** library).
 
 ```bash
-# Install test dependencies
+# Install and run tests
 uv pip install -e ".[test]"
-
-# Run all tests
 pytest tests/ -v
 
-# Run with coverage
+# Coverage report
 pytest tests/ --cov=src --cov-report=html
-
-# Run specific test categories
-pytest tests/test_comprehensive.py::TestTrigonometryAccuracy -v
-pytest tests/test_comprehensive.py::TestSolarPositionAccuracy -v
-pytest tests/test_comprehensive.py::TestLunarPositionAccuracy -v
 ```
 
-### Coverage
+**Current Coverage:** 617/627 statements (98%) | 178 tests passing | 7 test suites
 
-| Metric | Value |
-|--------|-------|
-| **Statements** | 617/627 (98%) |
-| **Tests** | 178 passing, 1 skipped |
-| **Test Files** | 7 comprehensive test suites |
+<details>
+<summary><b>Test Categories & Expected Accuracy</b></summary>
 
-### Test Categories
-
-| Test Class | Description | Expected Accuracy |
+| Test Class | Description | Expected Tolerance |
 |-----------|-------------|-------------------|
-| `TestTrigonometryAccuracy` | 24-value sine table precision | ±2 units (R=3438) |
-| `TestSolarPositionAccuracy` | Solar longitude verification | 5-10° (ancient model) |
-| `TestLunarPositionAccuracy` | Lunar longitude verification | 8-12° (ancient model) |
-| `TestPlanetaryPositionAccuracy` | All 5 planets positions | 5-15° (varies by planet) |
-| `TestGeodesyAccuracy` | Declination, day length, lagna | 3-5° (geographic) |
+| `TestTrigonometryAccuracy` | 24-value sine table | ±2 units (R=3438) |
+| `TestSolarPositionAccuracy` | Solar longitude | 5-10° (epicycle model) |
+| `TestLunarPositionAccuracy` | Lunar longitude | 8-12° (epicycle model) |
+| `TestPlanetaryPositionAccuracy` | All 5 visible planets | 5-15° (varies by planet) |
+| `TestGeodesyAccuracy` | Declination, day length, lagna | 3-5° |
 | `TestCalendarCalculations` | Tithi, Nakshatra, Yoga, Karana | Cycle verification |
-| `TestEclipseCalculations` | Eclipse parameters | Magnitude/duration sanity |
-| `TestRetrogradeDetection` | Retrograde motion ranges | Fixed angle ranges |
+| `TestEclipseCalculations` | Eclipse parameters | Sanity checks |
+| `TestRetrogradeDetection` | Retrograde motion | Fixed angle ranges |
 
-### Accuracy Notes
+**Why deviations occur:**
+- Ancient epicycle model vs Newtonian physics
+- No planetary perturbation corrections
+- Fixed orbital elements (no precession)
+- Simplified spherical astronomy
 
-The Surya Siddhanta is expected to show deviations from modern calculations:
+Tolerances reflect historical astronomical expectations, not modern precision standards.
 
-- **Ancient epicycle model** vs Newtonian/relativistic physics
-- **No perturbation corrections** from other bodies
-- **Fixed orbital elements** (no precession of equinoxes)
-- **Simplified spherical astronomy** models
-
-The test suite uses tolerance ranges based on historical astronomical expectations rather than modern precision standards.
+</details>
 
 ## Project Structure
 
@@ -542,255 +578,51 @@ graph TD
 </details>
 
 <details>
-<summary>Astronomical Accuracy</summary>
+<summary><b>Detailed Accuracy Analysis</b></summary>
 
-## Astronomical Accuracy of Surya-Siddhanta
+### Measurement Methods
 
-### Overview
+**How were these values calculated?**
 
-The Surya-Siddhanta is an ancient Sanskrit astronomical text composed around 400-500 CE (or possibly earlier). Despite being over 1500 years old, it contains remarkably accurate astronomical constants and mathematical methods. This document provides a detailed comparison between Surya-Siddhanta values and modern astronomical measurements.
+All Surya Siddhanta values are derived from the **Mahayuga cycle** (4,320,000 solar years = 1,577,917,828 civil days):
 
-### Time Periods
+- **Synodic Month:** 1,603,000,080 tithis ÷ civil days = 29.530589 days
+- **Sidereal Month:** 57,753,336 Moon revolutions = 27.321661 days
+- **Anomalistic Month:** 488,203 apogee revolutions = 27.554551 days
+- **Draconic Month:** 232,238 node revolutions = 27.212220 days
+- **Planetary Periods:** Direct revolution counts per Mahayuga
 
-#### Synodic Month (New Moon to New Moon)
+This systematic approach allowed ancient astronomers to achieve sub-second precision through centuries of observation.
 
-The synodic month is the time between consecutive new moons - the basis of lunar calendars.
+### The Precession Challenge
 
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta** | 29.530589 | - | - |
-| **Modern (2024)** | 29.530588 | +0.000001 days | **99.999997%** |
+**Why the tropical year difference?**
 
-**Difference:** 0.086 seconds
+The Surya-Siddhanta uses a **sidereal (star-based) reference frame** rather than tropical (equinox-based):
 
-**Analysis:** This is one of the most impressive achievements in ancient astronomy. The Surya-Siddhanta value differs from the modern value by less than one-tenth of a second! This level of precision required centuries of careful observations and mathematical refinement.
+- **Sidereal Year:** Earth's orbit relative to fixed stars (365.258756 days)
+- **Tropical Year:** Equinox to equinox (365.242199 days)  
+- **Difference:** 20 minutes 24 seconds per year → ~1 day drift every 72 years
 
-**Method:** Calculated as 1,603,000,080 tithis (lunar days) in a Mahayuga of 1,577,917,828 civil days.
+**Impact over time:**
+- In 500 CE: Vernal equinox at Ashvini nakshatra
+- By 2024 CE: Shifted to Uttara Bhadrapada/Revati (~21 days drift)
 
----
+**Trade-offs:**
+- ✅ Planetary and stellar positions accurate for millennia
+- ❌ Calendar drifts relative to seasons
 
-### Sidereal Month (Moon's Orbital Period)
+Modern solutions like the Indian National Calendar (1957) use tropical years for seasonal accuracy while traditional Panchanga maintains sidereal reference for religious and astrological continuity.
 
-The sidereal month is the time for the Moon to complete one orbit around Earth relative to the stars.
+### Why These Values Matter
 
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta** | 27.321661 | - | - |
-| **Modern (2024)** | 27.321661 | 0.000000 days | **100%** |
+The exceptional accuracy of lunar periods enabled:
+- **Eclipse prediction** with remarkable reliability (Saros cycle: 6585.32 days, exact match)
+- **Panchanga calculations** for religious observances
+- **Agricultural planning** based on lunar phases
+- **Navigation** using celestial references
 
-**Difference:** Exact match!
-
-**Analysis:** The Surya-Siddhanta gives the sidereal month as exactly 27.321661 days, which matches the modern value to at least 6 decimal places. This demonstrates the ancient astronomers' mastery of tracking lunar motion against the backdrop of stars.
-
-**Method:** Derived from 57,753,336 Moon revolutions in a Mahayuga.
-
----
-
-### Tropical Year (Equinox to Equinox)
-
-The tropical year is the time between consecutive vernal equinoxes - the basis of seasonal calendars.
-
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta (mean)** | 365.258756 | - | - |
-| **Modern (2024)** | 365.242199 | +0.016557 days | **99.995%** |
-
-**Difference:** +24 minutes (Surya-Siddhanta is longer)
-
-**Analysis:** The Surya-Siddhanta's tropical year is about 24 minutes longer than the modern value. This difference is primarily due to:
-1. The text uses a sidereal (star-based) reference rather than tropical (equinox-based)
-2. Precession of equinoxes causes the tropical year to be shorter than the sidereal year
-3. The accumulation of this difference over centuries
-
-**Impact:** The calendar drifts relative to seasons by approximately 1 day every 72 years.
-
----
-
-### Sidereal Year (Earth's Orbital Period)
-
-The sidereal year is the time for Earth to complete one orbit around the Sun relative to the stars.
-
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta** | 365.258756 | - | - |
-| **Modern (2024)** | 365.256363 | +0.002393 days | **99.999%** |
-
-**Difference:** +3.4 minutes
-
-**Analysis:** The sidereal year accuracy is excellent, with only a 3.4-minute difference from modern values. This small discrepancy could be due to:
-- Long-term changes in Earth's orbital period
-- Measurement limitations in ancient observations
-- Accumulated effects of planetary perturbations
-
-**Method:** Derived from 4,320,000 solar years in a Mahayuga.
-
----
-
-### Lunar Periodicities
-
-The Moon's motion is complex, with multiple overlapping periodic cycles. The Surya-Siddhanta accurately captures several of these periodicities:
-
-#### Anomalistic Month (Perigee to Perigee)
-
-The time for the Moon to return to its closest point to Earth (perigee).
-
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta** | 27.554551 | - | - |
-| **Modern (2024)** | 27.554550 | +0.000001 days | **99.999996%** |
-
-**Difference:** 0.086 seconds
-
-**Analysis:** This incredibly precise value shows deep understanding of lunar orbital dynamics. The anomalistic month governs the Moon's varying distance and thus its apparent size - crucial for eclipse predictions.
-
-**Method:** Calculated from 488,203 apogee (apsidal) revolutions in a Mahayuga.
-
----
-
-#### Draconic Month (Node to Node)
-
-The time for the Moon to return to the same node (where its orbit crosses the ecliptic plane).
-
-| Source | Value (days) | Difference | Accuracy |
-|--------|--------------|------------|----------|
-| **Surya-Siddhanta** | 27.212220 | - | - |
-| **Modern (2024)** | 27.212221 | -0.000001 days | **99.999996%** |
-
-**Difference:** -0.086 seconds (Surya-Siddhanta is slightly shorter)
-
-**Analysis:** The draconic month is critical for eclipse prediction, as eclipses can only occur when the Moon is near a node. This sub-second accuracy demonstrates why Surya-Siddhanta eclipse predictions were so reliable.
-
-**Method:** Derived from 232,238 node revolutions (retrograde) in a Mahayuga.
-
----
-
-#### Summary of Lunar Cycles
-
-| Cycle Type | SS Value | Modern Value | Accuracy |
-|------------|----------|--------------|----------|
-| Synodic | 29.530589 d | 29.530588 d | 99.999997% |
-| Sidereal | 27.321661 d | 27.321661 d | 100.000000% |
-| Anomalistic | 27.554551 d | 27.554550 d | 99.999996% |
-| Draconic | 27.212220 d | 27.212221 d | 99.999996% |
-
-All four major lunar periodicities are accurate to better than 99.9999%!
-
----
-
-### Eclipse Cycles
-
-#### Saros Cycle
-
-The Saros is an eclipse cycle of approximately 18 years 11 days, after which eclipses repeat with similar characteristics.
-
-| Source | Value | Difference | Accuracy |
-|--------|-------|------------|----------|
-| **Surya-Siddhanta** | 18.61 years (6585.32 days) | - | - |
-| **Modern (2024)** | 18.61 years (6585.32 days) | 0.00 days | **100%** |
-
-**Difference:** Exact match!
-
-**Analysis:** The Saros cycle is a consequence of the near-integer relationship between synodic, anomalistic, and draconic months:
-- 223 synodic months ≈ 6585.32 days
-- 239 anomalistic months ≈ 6585.54 days  
-- 242 draconic months ≈ 6585.36 days
-
-The Surya-Siddhanta's perfect accuracy in all three underlying periods naturally yields a perfect Saros cycle value.
-
-**Historical Significance:** This knowledge enabled Indian astronomers to predict eclipses with great accuracy for ceremonial and agricultural planning.
-
----
-
-### Planetary Periods
-
-The outer planets have longer orbital periods, making accurate measurements more challenging for ancient astronomers:
-
-#### Mars
-
-| Source | Sidereal Period | Difference | Accuracy |
-|--------|-----------------|------------|----------|
-| **Surya-Siddhanta** | 687.00 days (1.881 years) | - | - |
-| **Modern (2024)** | 686.98 days (1.881 years) | +0.02 days | **99.997%** |
-
-**Analysis:** Mars's period is accurate to within ~29 minutes. Given Mars's variable brightness and complex retrograde motion, this is an impressive achievement.
-
----
-
-#### Jupiter
-
-| Source | Sidereal Period | Difference | Accuracy |
-|--------|-----------------|------------|----------|
-| **Surya-Siddhanta** | 4332.32 days (11.862 years) | - | - |
-| **Modern (2024)** | 4332.59 days (11.862 years) | -0.27 days | **99.994%** |
-
-**Analysis:** Jupiter's ~12-year period was well-known in ancient astronomy (hence the Chinese zodiac). The 6.5-hour difference accumulated over multiple observations.
-
----
-
-#### Saturn
-
-| Source | Sidereal Period | Difference | Accuracy |
-|--------|-----------------|------------|----------|
-| **Surya-Siddhanta** | 10766.28 days (29.46 years) | - | - |
-| **Modern (2024)** | 10759.22 days (29.46 years) | +7.06 days | **99.934%** |
-
-**Analysis:** Saturn's ~29-year period is the longest visible planet period. The 7-day difference represents about 0.07% error - still quite accurate for naked-eye observations spanning multiple generations.
-
----
-
-#### Mercury and Venus
-
-Mercury and Venus are treated differently in Surya-Siddhanta because they are "inferior planets" (orbits inside Earth's):
-
-- **Mercury:** Mean position tied to the Sun, with 17,937,060 Sighra (fast epicycle) revolutions per Mahayuga
-- **Venus:** Mean position tied to the Sun, with 7,022,376 Sighra revolutions per Mahayuga
-
-Their synodic periods (as seen from Earth) are:
-- **Mercury:** 115.88 days (modern: 115.88 days) - Exact match!
-- **Venus:** 583.92 days (modern: 583.92 days) - Exact match!
-
----
-
-### Precession and Long-Term Accuracy
-
-#### The Precession Problem
-
-**Precession of the equinoxes** is a slow wobble in Earth's rotational axis, completing one cycle every ~26,000 years. This causes:
-
-1. **Tropical year** (equinox to equinox) = 365.242199 days
-2. **Sidereal year** (fixed stars) = 365.256363 days
-3. **Difference:** 20 minutes 24 seconds per year
-4. **Cumulative drift:** ~1 day every 72 years
-
-#### Surya-Siddhanta's Approach
-
-The Surya-Siddhanta uses a **sidereal (star-based) reference frame**:
-
-- ✅ **Advantage:** Planetary and stellar positions remain accurate for millennia
-- ❌ **Disadvantage:** Calendar slowly drifts relative to seasons
-
-#### Example: Spring Equinox Drift
-
-In 500 CE (when Surya-Siddhanta was likely composed):
-- **Vernal equinox** occurred around **Ashvini nakshatra**
-
-By 2024 CE (1524 years later):
-- **Vernal equinox** has shifted to **Uttara Bhadrapada/Revati**
-- **Drift:** ~21 days (1524 years ÷ 72 years/day ≈ 21 days)
-
-#### Modern Solutions
-
-The **Indian National Calendar** (adopted 1957) addresses this by:
-1. Using a **tropical year** (365.242199 days)
-2. Synchronizing with the Gregorian calendar
-3. Maintaining Saka era (but adjusted for seasons)
-
-However, traditional Panchanga (almanacs) still use the sidereal system for:
-- Religious observances (tied to nakshatras, not seasons)
-- Astrological calculations (require sidereal positions)
-- Cultural continuity (maintaining ancient traditions)
-
----
+The text's methodology remained authoritative for over 1500 years, demonstrating the sophistication of ancient Indian mathematical astronomy.
 
 </details>
 
@@ -931,162 +763,62 @@ All code comments include references to specific chapters and verses from Surya 
 
 ## Contributing
 
-Contributions are welcome! Areas where help is needed:
+Contributions welcome! Key areas:
 
-```mermaid
-%%{init: {'theme':'dark'}}%%
-graph LR
-    A[Contribute] --> B[Testing]
-    A --> C[Calendar Systems]
-    A --> D[Documentation]
-    A --> E[Bug Fixes]
+- **Testing**: Add test cases for edge conditions
+- **Calendar variants**: Implement regional systems (Tamil, Bengali, etc.)
+- **Documentation**: Improve examples and explanations
+- **Bug fixes**: Report and fix calculation errors
 
-    B --> B1[Add test cases]
-    C --> C1[Implement variants]
-    D --> D1[Improve docs & examples]
-    E --> E1[Report & fix errors]
-```
-
-1. **Testing**: Add test cases for astronomical calculations
-2. **Calendar systems**: Implement additional Hindu calendar variants
-3. **Documentation**: Improve documentation and examples
-4. **Bug fixes**: Report and fix calculation errors
-
-</details>
+See [verse reference verification](#verse-reference-verification) below to understand source tracing.
 
 <details>
-<summary>Release Process</summary>
+<summary><b>Release Process</b></summary>
 
-## Release Process
+### Creating a Release
 
-This document describes how to create a new release of Surya Siddhanta.
-
-### Prerequisites
-
-- Write access to the repository
-- GitHub account with proper permissions
-
-**Note:** PyPI publishing is currently disabled. This workflow only creates GitHub releases.
-
-### Release Steps
-
-#### 1. Update Version Number
-
-Edit `src/surya_siddhanta/__init__.py` and update the `__version__` variable:
-
-```python
-__version__ = "0.2.0"  # Update to your new version
-```
-
-#### 2. Update CHANGELOG.md
-
-Move items from `[Unreleased]` to a new version section:
-
-```markdown
-## [0.2.0] - 2024-01-20
-
-### Added
-
-- New feature X
-- New feature Y
-
-### Fixed
-
-- Bug fix Z
-```
-
-Update the links at the bottom:
-
-```markdown
-[Unreleased]: https://github.com/kiranojhanp/surya-siddanta/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/kiranojhanp/surya-siddanta/compare/v0.1.0...v0.2.0
-```
-
-#### 3. Commit Changes
-
-```bash
-git add src/surya_siddhanta/__init__.py CHANGELOG.md
-git commit -m "Bump version to 0.2.0"
-git push origin main
-```
-
-#### 4. Create and Push Tag
-
-```bash
-# Create an annotated tag
-git tag -a v0.2.0 -m "Release version 0.2.0"
-
-# Push the tag
-git push origin v0.2.0
-```
-
-#### 5. Automatic Release Process
-
-Once you push the tag, GitHub Actions will automatically:
-
-1. **Run Tests** - Execute test suite on Python 3.8-3.12
-2. **Build Package** - Create wheel and source distribution
-3. **Create Release** - Generate GitHub release with changelog and attach build artifacts
-
-You can monitor the progress at:
-https://github.com/kiranojhanp/surya-siddanta/actions
-
-#### 6. Verify Release
-
-After the workflow completes:
-
-1. Check the [Releases page](https://github.com/kiranojhanp/surya-siddanta/releases)
-2. Download and test the wheel or tarball:
+1. **Update version** in `src/surya_siddhanta/__init__.py`
+2. **Update CHANGELOG.md** with changes
+3. **Commit and tag:**
    ```bash
-   pip install surya_siddhanta-0.2.0-py3-none-any.whl
+   git add src/surya_siddhanta/__init__.py CHANGELOG.md
+   git commit -m "Bump version to 0.x.0"
+   git tag -a v0.x.0 -m "Release version 0.x.0"
+   git push origin main v0.x.0
    ```
+4. **GitHub Actions** automatically runs tests, builds package, and creates release
 
-### Version Numbering
+**Versioning:** Follow [Semantic Versioning](https://semver.org/)
+- MAJOR (X.0.0): Breaking API changes
+- MINOR (0.X.0): New features, backward compatible  
+- PATCH (0.0.X): Bug fixes
 
-This project follows [Semantic Versioning](https://semver.org/):
-
-- **MAJOR** version (X.0.0): Incompatible API changes
-- **MINOR** version (0.X.0): New functionality, backward compatible
-- **PATCH** version (0.0.X): Bug fixes, backward compatible
-
-#### Pre-release versions
-
-For alpha, beta, or release candidates:
-
-```bash
-git tag -a v0.2.0-alpha.1 -m "Alpha release 0.2.0-alpha.1"
-git tag -a v0.2.0-beta.1 -m "Beta release 0.2.0-beta.1"
-git tag -a v0.2.0-rc.1 -m "Release candidate 0.2.0-rc.1"
-```
-
-Pre-release tags will be marked as "pre-release" on GitHub automatically.
 </details>
 
-## References
+## References & Acknowledgments
 
-| Resource           | Description                                                 | Link                                                                                          |
-| ------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Primary Source** | Surya Siddhanta, translated by Rev. Ebenezer Burgess (1858) | [PDF](https://classicalastrologer.com/wp-content/uploads/2018/04/surya_siddhanta_english.pdf) |
-| **Extended Features** | "The Calendars of India" by Vinod K. Mishra | Integrated: Era systems, regional variants, astronomical accuracy analysis |
-| **Sanskrit Terms** | Traditional terminology preserved where appropriate         | Ahargana, Jya, Kranti, Panchanga, Rashi, Lagna, etc.                                         |
+| Resource | Description |
+|----------|-------------|
+| **Surya Siddhanta** | Translated by Rev. Ebenezer Burgess (1858) - [PDF](https://classicalastrologer.com/wp-content/uploads/2018/04/surya_siddhanta_english.pdf) |
+| **The Calendars of India** | By Vinod K. Mishra - Integrated for era systems and regional variants |
+| **Sanskrit Terms** | Traditional terminology preserved: Ahargana, Jya, Kranti, Panchanga, Rashi, Lagna |
+
+**Credits:**
+- Rev. Ebenezer Burgess for the English translation (1858)
+- Claude Sonnet 4 and GLM-4.7 for code generation assistance
+- Classical Astrologer website for hosting the source PDF
+- The ancient rishis (sages) who composed the original Surya Siddhanta
 
 ## License
 
-This project is open source. The original Surya Siddhanta text is in the public domain, being an ancient Sanskrit text. The English translation by Rev. Ebenezer Burgess (1858) is also in the public domain.
-
-## Acknowledgments
-
-- **Rev. Ebenezer Burgess** for English translation (1858)
-- **Claude Sonnet 4 and GLM-4.7** for assistance in code generation
-- **Classical Astrologer website** for hosting PDF
-- **The ancient rishis (sages)** who composed the original Surya Siddhanta
+This project is open source. The Surya Siddhanta text and its 1858 English translation are in the public domain.
 
 ---
 
 <div align="center">
 
-**Note**: This is an ongoing project to faithfully implement ancient astronomical calculations. While great care has been taken to follow the source text accurately, users should verify results for critical applications. Contributions to improve accuracy are highly appreciated.
+**Note**: This implementation faithfully follows ancient astronomical calculations. While carefully verified against source texts, users should validate results for critical applications. Contributions to improve accuracy are welcome.
 
-Made with care for preserving ancient astronomical wisdom
+*Preserving ancient astronomical wisdom through modern code*
 
 </div>
