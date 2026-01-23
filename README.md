@@ -57,9 +57,9 @@ The resulting `surya_siddhanta.txt` file (included in this repository) served as
 
 A similar process was followed for "The Calendars of India", which was already OCR-ready:
 
-   ```bash
-   pdftotext The-Calendars-of-India.pdf The-Calendars-of-India.txt
-   ```
+```bash
+pdftotext The-Calendars-of-India.pdf The-Calendars-of-India.txt
+```
 
 ## Ancient vs Modern Accuracy
 
@@ -74,23 +74,23 @@ graph TD
         L3["<b>Anomalistic Month</b><br/>(Perigee to Perigee)<br/><br/>Ancient: 27.554551 days<br/>Modern: 27.554550 days<br/><b>Difference: 0.086 seconds</b><br/>✅ 99.999996% accurate"]
         L4["<b>Draconic Month</b><br/>(Node to Node)<br/><br/>Ancient: 27.212220 days<br/>Modern: 27.212221 days<br/><b>Difference: 0.086 seconds</b><br/>✅ 99.999996% accurate"]
     end
-    
+
     subgraph "☀️ SOLAR PERIODS - High Accuracy"
         S1["<b>Sidereal Year</b><br/>(Earth's Orbit)<br/><br/>Ancient: 365.258756 days<br/>Modern: 365.256363 days<br/><b>Difference: 3.4 minutes</b><br/>✅ 99.999% accurate"]
         S2["<b>Tropical Year</b><br/>(Equinox to Equinox)<br/><br/>Ancient: 365.258756 days<br/>Modern: 365.242199 days<br/><b>Difference: 24 minutes</b><br/>⚠️ 99.995% accurate<br/><i>Uses sidereal reference</i>"]
     end
-    
+
     subgraph "🪐 PLANETARY PERIODS - Good Accuracy"
         P1["<b>Mars</b><br/><br/>Ancient: 687.00 days<br/>Modern: 686.98 days<br/><b>Difference: 29 minutes</b><br/>✅ 99.997% accurate"]
         P2["<b>Jupiter</b><br/><br/>Ancient: 4332.32 days<br/>Modern: 4332.59 days<br/><b>Difference: 6.5 hours</b><br/>✅ 99.994% accurate"]
         P3["<b>Saturn</b><br/><br/>Ancient: 10766.28 days<br/>Modern: 10759.22 days<br/><b>Difference: 7 days</b><br/>⚠️ 99.934% accurate"]
         P4["<b>Mercury & Venus</b><br/><br/>Synodic Periods<br/><b>EXACT MATCH</b><br/>✅ 100% accurate<br/><i>Inferior planets model</i>"]
     end
-    
+
     subgraph "🌑 ECLIPSE CYCLES - Perfect Accuracy"
         E1["<b>Saros Cycle</b><br/>(Eclipse Repetition)<br/><br/>Ancient: 6585.32 days<br/>Modern: 6585.32 days<br/><b>Difference: EXACT MATCH</b><br/>✅ 100% accurate<br/><i>Enables eclipse prediction</i>"]
     end
-    
+
     style L1 fill:#1a4d2e,stroke:#4caf50,stroke-width:2px,color:#fff
     style L2 fill:#1a4d2e,stroke:#4caf50,stroke-width:3px,color:#fff
     style L3 fill:#1a4d2e,stroke:#4caf50,stroke-width:2px,color:#fff
@@ -117,7 +117,7 @@ graph TD
 This implementation covers major topics from Surya Siddhanta:
 
 ```mermaid
-%%{init: {'theme':'dark'}}%%
+%%{init: {'theme':'base'}}%%
 mindmap
   root((Surya Siddhanta))
     Time & Cycles
@@ -252,29 +252,34 @@ sequenceDiagram
 Beyond the core Surya Siddhanta implementation, this library now includes additional features from traditional Indian astronomy:
 
 #### Era Systems
+
 - **Kali Yuga** (3102 BCE epoch) - Base era used in Surya Siddhanta
 - **Vikram Samvat** (57 BCE epoch) - Most popular in North India
 - **Shalivahana Shaka** (78 CE epoch) - South India, official calendar basis
 - Conversions between all era systems
 
 #### Regional Calendar Variants
+
 - **Amanta system** (South India) - Month ends at new moon
 - **Purnimanta system** (North India) - Month ends at full moon
 - Lunar month naming (Chaitra, Vaishakha, etc.)
 - Paksha detection (Shukla/Krishna)
 
 #### Planetary Positions (Rashis)
+
 - Rashi (zodiac sign) for Sun, Moon, and all 5 visible planets
 - Complete planetary position listings for Panchanga
 - Traditional Sanskrit names (Mesha, Vrishabha, etc.)
 
 #### Geographic Location Support
+
 - Location-aware calculations with time adjustments
 - 19 predefined Indian cities and major astronomical sites
 - Longitude correction for local sunrise times
 - Reference location: Ujjain (23.18°N, 75.76°E)
 
 #### Lunar Periodicities
+
 - Synodic month tracking (new moon to new moon)
 - Sidereal month (Moon's orbit relative to stars)
 - Anomalistic month (perigee to perigee)
@@ -283,6 +288,7 @@ Beyond the core Surya Siddhanta implementation, this library now includes additi
 - Saros cycle calculations (18-year eclipse cycle)
 
 #### Lagna (Ascendant) Calculations
+
 - Rising zodiac sign calculation
 - Local sidereal time computation
 - Spherical astronomy for horizon calculations
@@ -334,6 +340,7 @@ print(f"Nakshatra: {nakshatra_name}")
 ### Extended Features Examples
 
 #### Era Systems
+
 ```python
 from surya_siddhanta.time.eras import (
     get_all_era_years, format_date_in_era,
@@ -359,6 +366,7 @@ print(format_date_in_era(ahargana, "vikram_samvat"))
 ```
 
 #### Regional Calendar Systems
+
 ```python
 from surya_siddhanta.calendar.calendar import (
     get_lunar_month_name, is_shukla_paksha
@@ -379,6 +387,7 @@ else:
 ```
 
 #### Planetary Positions
+
 ```python
 from surya_siddhanta.calendar.calendar import (
     get_all_planet_rashis, format_planetary_positions
@@ -395,6 +404,7 @@ print(format_planetary_positions(ahargana))
 ```
 
 #### Geographic Location Adjustments
+
 ```python
 from surya_siddhanta.geography.location import (
     get_location_by_name, adjust_ahargana_for_location,
@@ -415,6 +425,7 @@ print(f"Time difference from Ujjain: {offset_info['offset_minutes']:.1f} minutes
 ```
 
 #### Lagna (Ascendant)
+
 ```python
 from surya_siddhanta.astrology.lagna import get_lagna, format_lagna_info
 
@@ -433,6 +444,7 @@ print(format_lagna_info(lagna))
 ```
 
 #### Lunar Cycles & Eclipse Prediction
+
 ```python
 from surya_siddhanta.time.conversions import (
     get_all_lunar_periodicities, is_eclipse_season
@@ -459,6 +471,7 @@ print(f"Saros cycle #{saros['saros_number']}, "
 ### Complete Panchanga Example
 
 See [`examples/complete_panchanga.py`](examples/complete_panchanga.py) for a comprehensive demonstration that shows:
+
 - Complete Panchanga with all five limbs
 - Era system conversions
 - Regional calendar variants
@@ -469,6 +482,7 @@ See [`examples/complete_panchanga.py`](examples/complete_panchanga.py) for a com
 - Location-aware calculations
 
 Run it with:
+
 ```bash
 python examples/complete_panchanga.py
 ```
@@ -491,18 +505,19 @@ pytest tests/ --cov=src --cov-report=html
 <details>
 <summary><b>Test Categories & Expected Accuracy</b></summary>
 
-| Test Class | Description | Expected Tolerance |
-|-----------|-------------|-------------------|
-| `TestTrigonometryAccuracy` | 24-value sine table | ±2 units (R=3438) |
-| `TestSolarPositionAccuracy` | Solar longitude | 5-10° (epicycle model) |
-| `TestLunarPositionAccuracy` | Lunar longitude | 8-12° (epicycle model) |
-| `TestPlanetaryPositionAccuracy` | All 5 visible planets | 5-15° (varies by planet) |
-| `TestGeodesyAccuracy` | Declination, day length, lagna | 3-5° |
-| `TestCalendarCalculations` | Tithi, Nakshatra, Yoga, Karana | Cycle verification |
-| `TestEclipseCalculations` | Eclipse parameters | Sanity checks |
-| `TestRetrogradeDetection` | Retrograde motion | Fixed angle ranges |
+| Test Class                      | Description                    | Expected Tolerance       |
+| ------------------------------- | ------------------------------ | ------------------------ |
+| `TestTrigonometryAccuracy`      | 24-value sine table            | ±2 units (R=3438)        |
+| `TestSolarPositionAccuracy`     | Solar longitude                | 5-10° (epicycle model)   |
+| `TestLunarPositionAccuracy`     | Lunar longitude                | 8-12° (epicycle model)   |
+| `TestPlanetaryPositionAccuracy` | All 5 visible planets          | 5-15° (varies by planet) |
+| `TestGeodesyAccuracy`           | Declination, day length, lagna | 3-5°                     |
+| `TestCalendarCalculations`      | Tithi, Nakshatra, Yoga, Karana | Cycle verification       |
+| `TestEclipseCalculations`       | Eclipse parameters             | Sanity checks            |
+| `TestRetrogradeDetection`       | Retrograde motion              | Fixed angle ranges       |
 
 **Why deviations occur:**
+
 - Ancient epicycle model vs Newtonian physics
 - No planetary perturbation corrections
 - Fixed orbital elements (no precession)
@@ -547,33 +562,33 @@ graph TD
     F --> F1[calendar.py]
 
     G --> G1[eclipses.py]
-    
+
     H --> H1[location.py]
-    
+
     I --> I1[lagna.py]
 ```
 
 <details>
 <summary><b>Detailed Module Descriptions</b></summary>
 
-| Directory   | Module         | Description                                          |
-| ---------- | -------------- | ---------------------------------------------------- |
-| `core/`      | `constants.py` | Fundamental constants from text with accuracy comparison |
-| `core/`      | `sine_table.py`| 24-point sine table with interpolation               |
-| `core/`      | `angles.py`    | Angle conversion utilities                           |
-| `core/`      | `utils.py`     | Helper functions                                     |
-| `time/`      | `conversions.py`| Time cycles, Ahargana, lunar periodicities          |
-| `time/`      | `eras.py`      | Era system conversions (Kali, Vikram, Shaka)        |
-| `celestial/`  | `mean_motions.py`| Mean longitude calculations                          |
-| `celestial/`  | `sun.py`       | True Sun longitude (Ravisphuta)                      |
-| `celestial/`  | `moon.py`      | True Moon longitude (Candrasphuta)                   |
-| `celestial/`  | `planets.py`   | Star planets (Mars, Mercury, Jupiter, Venus, Saturn) |
-| `celestial/`  | `anomalies.py` | Manda and Sighra anomaly calculations                |
-| `geometry/`   | `geodesy.py`   | Declination, shadows, spherical astronomy            |
-| `calendar/`   | `calendar.py`   | Panchanga elements + regional variants + planetary Rashis |
-| `eclipses/`   | `eclipses.py`   | Solar and lunar eclipse calculations                 |
-| `geography/`  | `location.py`  | Geographic locations and time adjustments            |
-| `astrology/`  | `lagna.py`     | Ascendant (Lagna) and house cusp calculations        |
+| Directory    | Module            | Description                                               |
+| ------------ | ----------------- | --------------------------------------------------------- |
+| `core/`      | `constants.py`    | Fundamental constants from text with accuracy comparison  |
+| `core/`      | `sine_table.py`   | 24-point sine table with interpolation                    |
+| `core/`      | `angles.py`       | Angle conversion utilities                                |
+| `core/`      | `utils.py`        | Helper functions                                          |
+| `time/`      | `conversions.py`  | Time cycles, Ahargana, lunar periodicities                |
+| `time/`      | `eras.py`         | Era system conversions (Kali, Vikram, Shaka)              |
+| `celestial/` | `mean_motions.py` | Mean longitude calculations                               |
+| `celestial/` | `sun.py`          | True Sun longitude (Ravisphuta)                           |
+| `celestial/` | `moon.py`         | True Moon longitude (Candrasphuta)                        |
+| `celestial/` | `planets.py`      | Star planets (Mars, Mercury, Jupiter, Venus, Saturn)      |
+| `celestial/` | `anomalies.py`    | Manda and Sighra anomaly calculations                     |
+| `geometry/`  | `geodesy.py`      | Declination, shadows, spherical astronomy                 |
+| `calendar/`  | `calendar.py`     | Panchanga elements + regional variants + planetary Rashis |
+| `eclipses/`  | `eclipses.py`     | Solar and lunar eclipse calculations                      |
+| `geography/` | `location.py`     | Geographic locations and time adjustments                 |
+| `astrology/` | `lagna.py`        | Ascendant (Lagna) and house cusp calculations             |
 
 </details>
 
@@ -601,14 +616,16 @@ This systematic approach allowed ancient astronomers to achieve sub-second preci
 The Surya-Siddhanta uses a **sidereal (star-based) reference frame** rather than tropical (equinox-based):
 
 - **Sidereal Year:** Earth's orbit relative to fixed stars (365.258756 days)
-- **Tropical Year:** Equinox to equinox (365.242199 days)  
+- **Tropical Year:** Equinox to equinox (365.242199 days)
 - **Difference:** 20 minutes 24 seconds per year → ~1 day drift every 72 years
 
 **Impact over time:**
+
 - In 500 CE: Vernal equinox at Ashvini nakshatra
 - By 2024 CE: Shifted to Uttara Bhadrapada/Revati (~21 days drift)
 
 **Trade-offs:**
+
 - ✅ Planetary and stellar positions accurate for millennia
 - ❌ Calendar drifts relative to seasons
 
@@ -617,6 +634,7 @@ Modern solutions like the Indian National Calendar (1957) use tropical years for
 ### Why These Values Matter
 
 The exceptional accuracy of lunar periods enabled:
+
 - **Eclipse prediction** with remarkable reliability (Saros cycle: 6585.32 days, exact match)
 - **Panchanga calculations** for religious observances
 - **Agricultural planning** based on lunar phases
@@ -789,21 +807,23 @@ See [verse reference verification](#verse-reference-verification) below to under
 4. **GitHub Actions** automatically runs tests, builds package, and creates release
 
 **Versioning:** Follow [Semantic Versioning](https://semver.org/)
+
 - MAJOR (X.0.0): Breaking API changes
-- MINOR (0.X.0): New features, backward compatible  
+- MINOR (0.X.0): New features, backward compatible
 - PATCH (0.0.X): Bug fixes
 
 </details>
 
 ## References & Acknowledgments
 
-| Resource | Description |
-|----------|-------------|
-| **Surya Siddhanta** | Translated by Rev. Ebenezer Burgess (1858) - [PDF](https://classicalastrologer.com/wp-content/uploads/2018/04/surya_siddhanta_english.pdf) |
-| **The Calendars of India** | By Vinod K. Mishra - Integrated for era systems and regional variants |
-| **Sanskrit Terms** | Traditional terminology preserved: Ahargana, Jya, Kranti, Panchanga, Rashi, Lagna |
+| Resource                   | Description                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Surya Siddhanta**        | Translated by Rev. Ebenezer Burgess (1858) - [PDF](https://classicalastrologer.com/wp-content/uploads/2018/04/surya_siddhanta_english.pdf) |
+| **The Calendars of India** | By Vinod K. Mishra - Integrated for era systems and regional variants                                                                      |
+| **Sanskrit Terms**         | Traditional terminology preserved: Ahargana, Jya, Kranti, Panchanga, Rashi, Lagna                                                          |
 
 **Credits:**
+
 - Rev. Ebenezer Burgess for the English translation (1858)
 - Claude Sonnet 4 and GLM-4.7 for code generation assistance
 - Classical Astrologer website for hosting the source PDF
@@ -819,6 +839,6 @@ This project is open source. The Surya Siddhanta text and its 1858 English trans
 
 **Note**: This implementation faithfully follows ancient astronomical calculations. While carefully verified against source texts, users should validate results for critical applications. Contributions to improve accuracy are welcome.
 
-*Preserving ancient astronomical wisdom through modern code*
+_Preserving ancient astronomical wisdom through modern code_
 
 </div>
