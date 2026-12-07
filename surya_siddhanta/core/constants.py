@@ -173,48 +173,52 @@ REV_MOON_NODE = 232_238
 # ============================================================================
 # Apogee Longitudes (Mandocca)
 # ============================================================================
-# [Ch. I, Table B] Apogee positions at epoch (Kaliyuga start = 3102 BC)
-# These values are for 499 AD and move slowly over time
+# Introduction, Table B ("Longitudes of the apogees or aphelia of the
+# orbits at 499 A.D."), "According to the modern Surya Siddhanta" column.
+# These values are for 499 AD and move slowly over time.
 
-# [Ch. I, Table B] Sun's apogee at 77° 17'
+# [Introduction, Table B] Sun's apogee at 77° 14'
 # The point where Sun is farthest from Earth
-APOGEE_SUN = 77.0 + 17.0 / 60.0
+APOGEE_SUN = 77.0 + 14.0 / 60.0
 
-# [Ch. I, Table B] Mars's apogee at 130° 1'
-APOGEE_MARS = 130.0 + 1.0 / 60.0
+# [Introduction, Table B] Mars's apogee at 130° 0'
+APOGEE_MARS = 130.0 + 0.0 / 60.0
 
-# [Ch. I, Table B] Mercury's apogee at 220° 26'
+# [Introduction, Table B] Mercury's apogee at 220° 26'
 APOGEE_MERCURY = 220.0 + 26.0 / 60.0
 
-# [Ch. I, Table B] Jupiter's apogee at 171° 16'
+# [Introduction, Table B] Jupiter's apogee at 171° 16'
 APOGEE_JUPITER = 171.0 + 16.0 / 60.0
 
-# [Ch. I, Table B] Venus's apogee at 79° 49'
+# [Introduction, Table B] Venus's apogee at 79° 49'
 APOGEE_VENUS = 79.0 + 49.0 / 60.0
 
-# [Ch. I, Table B] Saturn's apogee at 236° 37'
+# [Introduction, Table B] Saturn's apogee at 236° 37'
+# The printed Table B shows 286° 37', an obvious typographical error;
+# the Appendix table gives 236° 38'.
 APOGEE_SATURN = 236.0 + 37.0 / 60.0
 
 # ============================================================================
 # Node Longitudes (Ascending Node - Pata)
 # ============================================================================
-# [Ch. I, Table E] Node positions at epoch (499 AD)
-# The ascending node is where the planet crosses the ecliptic going north
+# Introduction, Table E ("Longitudes of the Nodes of the orbits of Planets
+# at 499 A.D."), "According to the modern Surya Siddhanta" column.
+# The ascending node is where the planet crosses the ecliptic going north.
 
-# [Ch. I, Table E] Mars's node at 40° 6'
-NODE_MARS = 40.0 + 6.0 / 60.0
+# [Introduction, Table E] Mars's node at 40° 5'
+NODE_MARS = 40.0 + 5.0 / 60.0
 
-# [Ch. I, Table E] Mercury's node at 20° 44'
+# [Introduction, Table E] Mercury's node at 20° 44'
 NODE_MERCURY = 20.0 + 44.0 / 60.0
 
-# [Ch. I, Table E] Jupiter's node at 79° 41'
+# [Introduction, Table E] Jupiter's node at 79° 41'
 NODE_JUPITER = 79.0 + 41.0 / 60.0
 
-# [Ch. I, Table E] Venus's node at 59° 46'
+# [Introduction, Table E] Venus's node at 59° 46'
 NODE_VENUS = 59.0 + 46.0 / 60.0
 
-# [Ch. I, Table E] Saturn's node at 100° 26'
-NODE_SATURN = 100.0 + 26.0 / 60.0
+# [Introduction, Table E] Saturn's node at 100° 25'
+NODE_SATURN = 100.0 + 25.0 / 60.0
 
 # ============================================================================
 # Trigonometric Constants
